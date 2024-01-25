@@ -10,5 +10,8 @@ There are diagrams of the individual categories, and which are used in actual de
 
 
 The file below shows an approximate UML diagram of ImgCIF (omitting a few less relevant classes), made by rhfogh.
-[ImgCIF.drawio.pdf](https://github.com/rhfogh/mxlims_data_model/files/14053185/ImgCIF.drawio.pdf)
-Links are either composition ('part of', filled diamond), or mandatory one-to-many links. Only key and foreign-key attributes are shown. The two classes in in CAPITALS (ArrayStructureSection and AxisSet) do not correspond to an existing category, but match a group of child objects, with no additional attributes (e.g. AxisSet is a grouping of ARRAY_STRUCTURE_LIST_AXIS), The DifractionDataSet category seems to be a placeholder for the equivalent category in mmCIF. It obviously correspoinds to an entire data set (which would then contain Scaans etc.) but the relevant links are not fully modeled.
+[ImgCIF.drawio.pdf](https://github.com/rhfogh/mxlims_data_model/files/14055631/ImgCIF.drawio.pdf)
+
+Links are either composition ('part of', filled diamond), or mandatory one-to-many links. Only key and foreign-key attributes are shown. 
+
+It is hard to be completely precise here. The two classes in in CAPITALS (ArrayStructureSection and AxisSet) do not correspond to an existing category, but match a group of child objects, with no additional attributes (e.g. AxisSet is a grouping of ARRAY_STRUCTURE_LIST_AXIS), The DifractionDataSet category seems to be a placeholder for the equivalent category in mmCIF. It obviously corresponds to an entire data set (which would then contain Scans etc.) but the relevant links are not fully modelled. Also the DIFFRN_RADIATION_WAVELENGTH class is not listed in the ImgCIF document, but is part of mmCIF; on the other hand DIFFFRN_RADIATION has a wavelength_id but no wavelength value, so something is obviously needed here. 
