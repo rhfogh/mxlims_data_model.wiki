@@ -10,7 +10,7 @@
 
 - There is a slot for namespaced program-specific extension data; these can be given their own specification schema elsewhere.
 
-- For simplicity I have assumed that we can use the same classes for both input and output, e.g. that the diffraction plan uses the same classes as the experiment description. That cuts down the number of attributes and classes, at the cost of having some attributes that cannot always be populated, e.g. result attributes in input data. 
+- For simplicity I have assumed that we can use the same classes for both input and output, e.g. that the diffraction plan uses the same classes as the experiment description. That cuts down the number of attributes and classes, at the cost of having some attributes that cannot always be populated, e.g. result attributes in input data. The number of DataSets or the parameter values need not be the same for input and output. For e.g. a workflow-driven multi-sweep data collection you might have two input DataSets (not pointing at any actual data) that specify parameters for resp. characterisation and acquisition. The actual experiment may have rather more DataSets, including for centring and multiple sweeps, and may modify and override input parameter values as appropriate.
 
 - The current draft contains only two DataSetGroups, MXExperiment and MXProcessing, and one DataSet, MXScan, plus abstract superclasses and utility classes. It is extremely rudimentary on processing and says nothing at all about sample shipment; other people can hopefully provide for these things. This will need a lot of expansion and additional modelling.
 
