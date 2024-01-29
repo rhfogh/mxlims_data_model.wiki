@@ -1,4 +1,4 @@
-- This first attempt aims for simplicity, a minimum number of classes, and uses only a tree structure without crosslinks. We may well need to make things more complex later in order to represent data accurately. 
+- This first attempt aims for simplicity, a minimal number of classes, and uses only a tree structure without crosslinks. We may well need to make things more complex later in order to represent data accurately. 
 
 - The class and attribute names given here are chosen quickly and serve to illustrate the nature of the data. They shall surely need to be renamed once we start discussing the vocabulary.
 
