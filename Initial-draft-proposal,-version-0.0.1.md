@@ -2,7 +2,7 @@
 
 - The class and attribute names given here were chosen quickly and serve to illustrate the nature of the data. They shall surely need to be renamed once we start discussing the vocabulary.
 
-- The model is made out of *DataClasses* and not objects, which means that there is no such thing as keys, links or object identity. DataClasses compare by value. Attributes are generally optional, so you can use them e.g. to pass in partial data to override a default setup. 
+- The model is made out of *DataClasses* and not objects, which means that there is no such thing as keys, links or object identity. DataClasses compare by value. Attributes are generally optional, so you can use half-empty objects e.g. to pass in partial data to override a default setup. 
 
 - The model is designed for an API / messages / input-output. How things are stored inside a LIMS, or how to deal with duplication between e.g. experiment input, experiment output, processing input, and processing output, is the problem of the LIMS. The same goes for how to store list attributes or more complex data structures. 
 
