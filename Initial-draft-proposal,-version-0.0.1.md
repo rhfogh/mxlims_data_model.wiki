@@ -1,6 +1,6 @@
 - This first attempt aims for simplicity, a minimal number of classes, and uses only a tree structure without crosslinks. We may well need to make things more complex later in order to represent data accurately. 
 
-- The class and attribute names given here are chosen quickly and serve to illustrate the nature of the data. They shall surely need to be renamed once we start discussing the vocabulary.
+- The class and attribute names given here were chosen quickly and serve to illustrate the nature of the data. They shall surely need to be renamed once we start discussing the vocabulary.
 
 - The model is made out of *DataClasses* and not objects, which means that there is no such thing as keys, links or object identity. DataClasses compare by value. Attributes are generally optional, so you can use them e.g. to pass in partial data to override a default setup. 
 
