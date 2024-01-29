@@ -1,0 +1,1 @@
+The discussions, documentation and diagrams for successive drafts of our model should be under this page. When things are sufficiently mature we can start putting actual code and schemas in the repository proper. 
