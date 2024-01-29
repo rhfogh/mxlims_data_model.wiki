@@ -23,4 +23,6 @@ The draft model is shown in this spreadsheet file, which contains all the classe
 
 
 The draft is also shown (with all attributes and classes, but in less detail) in the UML diagram below. 
+
+
 ![draft0 drawio](https://github.com/rhfogh/mxlims_data_model/assets/9820176/ca72cfc4-0cc7-44e4-9824-1d41f0d6f4e2)
