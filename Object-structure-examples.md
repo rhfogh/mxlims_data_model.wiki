@@ -21,6 +21,7 @@ At the DataSet level you need a 'role' attribute, that tells you how the DataSet
 ## Diagram 2 MX Processing
 
 - This diagram is less well thought through than the Experiment diagram, but should at least give a starting point for thought.
+- MXProcessingtInfile does _not_ in general match MXProcessignOutfile. Unlike for experiments, the input level consists of independent data rather than just specifrications for how to generate the output. 
 - An important point is that the ProcessingInput points to the RotationData class but _not_ directly to the MXScan class. The same RotationData could be used for multiple processings, and we need the MXProcessingInfile or something equivalent to store the role attribute and any other parameters specific to a specific data file in  the context of a specific processing. In a LIMS it could be done by linking the objects. In the API we might have to copy the RotationData parameters into each new message, and possibly copy MXScan parameters into the MXProcessingInfile if they are needed for the processing. 
 
 ![MXProcessingExample](https://github.com/rhfogh/mxlims_data_model/assets/9820176/5b77b309-34e4-408d-8a66-45b39a6bce11)
