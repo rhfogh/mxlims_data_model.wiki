@@ -2,7 +2,7 @@ It could be useful looking at some examples of how the data might be organised a
 
 There is a pretty obvious mapping between the objects in these diagrams and ICAT classes. For example:
 - MXExperimentRun : Job
-- MXEcperiment : DataCollection
+- MXExperiment : DataCollection
 - MXScan, XRayCentring : DataSet 
 - MeshScan, LineScan, RotationData : DataFile
 
