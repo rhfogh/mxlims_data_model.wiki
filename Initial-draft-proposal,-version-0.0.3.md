@@ -29,7 +29,7 @@ As in version 0.0.2, mapping to ICAT suffers from the problem that ICAT 1) has f
 
 # SciCat mapping
 There may not be any plan to use SciCat directly as the framework for building a LIMS, but it would still be useful to see how our structure could be mapped to SciCat.
-SciCat, as opposed to ICAT, does support links between Datasets. There is no equivalent to the Job or DataCollection classes in ICAT, so we combine the AbstractJob, JobInput and Result into a single special-purpose Dataset, here marked <Result>. The RelationshipClass  supports all required links between Datasets. The <DataInput> is again a dummy Dataset that does not hold data of its own, but serves to connect a Result Dataset to its input in such a  way that the role the input Dataset relative to this particular Result can be specified. 
+SciCat, as opposed to ICAT, does support links between Datasets. There is no equivalent to the Job or DataCollection classes in ICAT, so we combine the AbstractJob, JobInput and Result into a single special-purpose Dataset, here marked _Result_. The RelationshipClass  supports all required links between Datasets. The _DataInput_ is again a dummy Dataset that does not hold data of its own, but serves to connect a Result Dataset to its input in such a  way that the role the input Dataset relative to this particular Result can be specified. 
 
 
 ![Draft_SCICAT_0 0 3 drawio](https://github.com/rhfogh/mxlims_data_model/assets/9820176/bed91944-a983-4008-9fff-198cf6af8aee)
