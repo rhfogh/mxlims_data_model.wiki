@@ -12,7 +12,8 @@ In SSX (or XFEL) an experiment would amount to measuring an entire chip, with th
 # Model Structure
 The general situation remains the same as in version 0.0.2. All the classes in the diagram are abstract, and there will be specific classes for different kinds of experiments (MX, SSX, …), different kinds of processing, different types of datasets etc., with a schema to ensure that connected objects are of compatible type. All objects should have space for parameters (‘metadata’) with a slot for program-specific data, and a UUID to identify the object. We should aim to use the same schemas (classes) in multiple contexts, e.g. a SweepData dataset could be used for both diffraction plan, experimental setup, experimental results, and processing input.
 
-![Draft_0 0 3 drawio](https://github.com/rhfogh/mxlims_data_model/assets/9820176/6e2c7df6-d770-467e-9bf7-39018edd6e9b)
+![Draft_0 0 3 drawio](https://github.com/rhfogh/mxlims_data_model/assets/9820176/f7d3ffc3-f1c0-4aff-a08e-01fe7ab0926f)
+
 
 **Abstract classes** defining the model structure and the links between them. For those unused to UML note the cardinalities: ‘1’ (mandatory), ‘0..1’ (optional), and ‘*’ (0 to many)
 
