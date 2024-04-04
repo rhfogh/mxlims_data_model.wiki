@@ -171,6 +171,7 @@ crystal_classes | List[str] | Arithmetic crystal class names; to specify partial
 This document shows the basic skeleton of the generic kind of LIMS model that the API/metadata are supposed to latch on to. This model is not the main purpose of the working group,  and the implementation in actual LIMS systems may be quite different from this. But you cannot sensibly plan an API or a series of metadata without at least some general idea of the kind of slots available for your data to fit into. In practice there will be all kinds of different data structures modeled for specific kinds of data. But all of these can be seen as belonging to only three different kinds of ‘thing’:
 
 ![image](https://github.com/rhfogh/mxlims_data_model/assets/9820176/c80c55b9-b864-479d-8caa-0d7d5e170137)
+
 **Overview diagram of the generic LIMS model**
 
 The Sample slot covers crystals, pucks, plates, pins and grids, etc.. The Job slot covers both actual experiments and calculations, which both produce Datasets. And Datasets can be any heterogeneous collection of data files that are considered, and addressed as a unit. Each slot has a `parameters` field for structured metadata, and a`type` slot that  distinguishes between e.g. plates and grids, MX measurements, XRF spectra, and calculations, rotation data and mesh scans, and that allows you to validate the data you attach.
@@ -182,6 +183,7 @@ These are ‘things’ that need to be identified and tracked (hence the UUID), 
 If you are mainly interested in the API/metadata it is probably enough to read the introduction and skip the rest of this section. But here is the detailed working out of the model, as justified by the use cases in the next subsection
 
 ![image](https://github.com/rhfogh/mxlims_data_model/assets/9820176/57556a02-fe6f-4770-b152-feeefb297bae)
+
 **Detail diagram of generic LIMS model**
 
 This diagram shows the underlying LIMS model, with the attributes and links necessary to connect the data – and that must one way or the other be dealt with in the LIMS. The detailed modeling will be handled in the API/metadata, which is dealt with in another document. The ‘type’ field determines which metadata can be attached to each object. The ‘parameters’ fields hold structured metadata, which will include a field for site- or program-specific data. Each Job has a one-to-many link to output Datasets, and a many-to-many link (transmitted via the JobInput class) to different kinds of input Datasets. The Sample, SubSample and SampleHolder are discussed in more detail below; the Sample Holder is only necessary for sample tracking. The ADMINISTRATION’ box is a placeholder for things like sessions, projects, users, and access permissions, which are not part of the model shown here, but which will require some minimum interaction in the API in order to define access permission on newly created objects.
@@ -224,3 +226,80 @@ ID | type | role | sourceID | inputIDs
 6 | MXprocessing | - | - | Images:(5,)
 7 | MXreflections | ResultAniso | 6 |  
 
+### Use case 2 – Multi-sweep or multi-crystal MX acquisition
+
+For a single-crystal, multi-sweep experiment you would need a sub_sample_id at the Job level, but not for the individual Sweeps. In the multi-crystal case the crystals would have to be from the same Sample; with sub_sample_id on the individual sweeps. Note that this case would appear in viewers as a single experiment record, with a single processing result.
+
+ID | type | role | sourceID | inputIDs | crystalID
+-- | -- | -- | -- | -- | --
+1 | MXexperiment |   |   |   |  
+2 | MeshScan | Centring | 1 |   |  
+3 | LineScan | Centring | 1 |   |  
+4 | LineScan | Centring | 1 |   |  
+5 | Sweep | Characterisation | 1 |   |  
+6 | MeshScan | Centring | 1 |   |  
+7 | LineScan | Centring | 1 |   |  
+8 | LineScan | Centring | 1 |   |  
+9 | Sweep | Acquisition | 1 |   |  
+10 | MeshScan | Centring | 1 |   |  
+11 | LineScan | Centring | 1 |   |  
+12 | LineScan | Centring | 1 |   |  
+13 | Sweep | Acquisition | 1 |   |  
+14 | MXprocessing | - | - | Images:(9,13) |  
+15 | MXreflections | ResultAniso | 14 |   |  
+
+### Use case 3 – interleaved multi-wavelength acquisition
+The experiments have separate Datasets and separate reflection files for the two wavelengths. As shown, the interleaved acquisition has been organised with one Dataset for each wavelength. This would be the recommended approach; the metadata would then hold the information on how the images had been grouped into scans, and in which order the scans had been acquired. Alternatively the results could be organised with a Dataset for each wedge. The same situation would apply to inverse-beam acquisition. 
+
+Class | ID | type | role | sourceID | inputIDs | Comment
+-- | -- | -- | -- | -- | -- | --
+Job | 1 | MXexperiment |   |   |   |  
+Dataset | 2 | MeshScan | Centring | 1 |   |  
+Dataset | 3 | LineScan | Centring | 1 |   |  
+Dataset | 4 | LineScan | Centring | 1 |   |  
+Dataset | 5 | Sweep | Characterisation | 1 |   |  
+Dataset | 6 | Sweep | Acquisition | 1 |   | Wavelength A
+Dataset | 7 | Sweep | Acquisition | 1 |   | Wavelength B
+Job | 8 | MXprocessing | - | - | Images:(6, 					7) |  
+Dataset | 9 | MXreflections | ResultAniso | 8 |   | Wavelength A
+Dataset | 10 | MXreflections | ResultAniso | 8 |   | Wavelength B
+
+### Use case 4 – SSX-type experiments
+
+We are not supporting SSX from the beginning, but this example shows an important use case, of how to handle multi-experiment and multi-sample processing, and how to select subsets of data. Datasets 5 and 6, that are used for processing, contain the complete set of metadata and pointers to the actual data files. The derived_from links would not be needed to access the necessary metadata, but serve for provenance tracking only. In general the actual data files would not be copied; the new Datasets would point to the same files, but might specify only a subset of the original data, e.g. selecting a subset of grid positions. This mechanism would also allow the addition of metadata (possibly program-specific) that could not be put into the original Dataset, since they would apply to a specific processing only. 
+
+Class | ID | type | role | sourceID | inputIDs | sampleID | derivedFrom
+-- | -- | -- | -- | -- | -- | -- | --
+Job | 1 | SSXexperiment |   |   |   | Sample A |  
+Dataset | 2 | MultiCrystalImage | Acquisition | 1 |   |   |  
+Job | 3 | SSXexperiment |   |   |   | Sample B |  
+Dataset | 4 | MultiCrystalImage | Acquisition | 3 |   |   |  
+Dataset | 5 | MultiCrystalImage | Acquisition |   |   |   | 2
+Dataset | 6 | MultiCrystalImage | Acquisition |   |   |   | 4
+Job | 7 | SSXprocessing | - | - | Images:(5, 6) |   |  
+Dataset | 8 | MXreflections | ResultAniso | 7 |   |   |  
+
+### Use case 5 – complex processing
+
+This example shows the features available for more complex processing, groped togetehr in a single example. Processing job 200 works on data from experiment 203 and 207, but uses a derived Dataset for one of the sweeps, possibly to exclude some image ranges, or to add some program-specific metadata parameter. In addition to the images, the processing job takes a reference MTZ file as input, and produces more than one output Dataset. Since the processing uses data from more than one experiment it is not associated with a single Sample. Sample data (macromolecule, ligands, expected unit cell, etc.) will instead be put into the input_parameters of Job 209, as a SampleData record. 
+
+Class | ID | type | role | sourceID | inputIDs | derivedFrom
+-- | -- | -- | -- | -- | -- | --
+Dataset | 82 | MXreflections | ResultAniso | 81 |   |  
+Job | 203 | MXexperiment |   |   |   |  
+Dataset | 204 | Sweep | Acquisition | 203 |   |  
+Dataset | 205 | Sweep | Acquisition | 203 |   |  
+Dataset | 206 | Sweep | Acquisition |   |   | 205
+Job | 207 | MXExperiment |   |   |   |  
+Dataset | 208 | Sweep | Acqusition | 207 |   |  
+  |   |   |   |   |   |  
+Job | 209 | MXprocessing | - | - | Images:(204,206, 208) Reference:( 82,) |  
+Dataset | 210 | MXreflections | ResultAniso | 207 |   |  
+Dataset | 211 | MXreflections | ResultIso | 207 |   |  
+  |   |   |   |   |   |  
+  |   |   |   |   |   |  
+  |   |   |   | job_ID | dataset_ID | role
+JobInput |   |   |   | 209 | 82 | Reference
+JobInput |   |   |   | 209 | 204 | Images
+JobInput |   |   |   | 209 | 206 | Images
+JobInput |   |   |   | 209 | 208 | Images
