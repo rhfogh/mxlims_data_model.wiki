@@ -55,9 +55,10 @@ not have a direct relation to the detector distance.  It would be
 preferable not to have to distinguish target and required resolution
 etc. 
 
-**CrystallographyExperiment** |   |
--- | -- | --
-_Input_: |   |  
+
+**CrystallographyExperiment** |   |  
+-- | -- | -- 
+_Input_: |   |  
 sub_sample_id | Sample | identifier of SubSample (Crystal) within Sample
 experiment_kind | str | Native, MAD, SAD, ...
 experiment_strategy | str | MXPressE, GPhL_quick, ...
@@ -81,8 +82,9 @@ The Sweep is a Dataset. The record is based on MX, but should work also for mult
 Note that the Sweep specifies a single, continuous sweep range, with equidistant images given by image_width, and all motor positions in axis_position_start. Axis_positions_end contain the end point of the sweep, and must have at least the value for the scan_axis; sweeps changing more than  one motor (e.g.  helical scan) can be represented by adding more values to axis_positions_end. The default number of images  can be calculated from the sweep range and image_width. The actual number of images, the image numbering, and the order of acquisition (including interleaving) follows from the list of Scans.
 
 
-_General_: |   |  
+**Sweep** |   |  
 -- | -- | --
+_General_: |    | 
 role | Enum | E.g ‘Characterisation’, ‘Acquisition’
 sub_sample_id | int | Identifier of actual crystal used in acquisition – if not given 			in the CrystallographyExperiment
 annotation | str |  
@@ -149,7 +151,6 @@ components | List[str] | other components used in the Sample liquid (e.g. binder
 ### Unit Cell
 
 The UnitCell is a standard data structure. We use space group names instead of space group numbers, to allow users to specify non-standard settings. The crystal_classes is a list of arithmetic crystal class names (see https://onlinelibrary.wiley.com/iucr/itc/Cb/ch1o4v0001/), that describe essentially the combination  of point group and Bravais lattice, disregarding the location of screw axes or glide planes. The list of crystal class names serves to specify partial or ambiguous symmetry information.
-<
 
 **UnitCell** |   |  
 -- | -- | --
