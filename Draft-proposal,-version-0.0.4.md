@@ -69,8 +69,8 @@ dose_budget | float |  
 characterisation_strategy | str |  
 recentring_strategy | str |  
 snapshot_count |   |  
-wedge_width | float | Input for interleaving strategy, actual scans are given explicitly 			in the sweep
-experiment_plan | list | List of Dataset parameters (Scan, Centring, ...., complete or 			partial) describing experiment queue
+wedge_width | float | Input for interleaving strategy, actual scans are given explicitly in the sweep
+experiment_plan | list | List of Dataset parameters (Scan, Centring, ...., complete or partial) describing experiment queue
 _Output_: |   |  
 measured_flux | float |  
 radiation_dose | float | Total radiation dose over experiment
@@ -86,7 +86,7 @@ Note that the Sweep specifies a single, continuous sweep range, with equidistant
 -- | -- | --
 _General_: |    | 
 role | Enum | E.g ‘Characterisation’, ‘Acquisition’
-sub_sample_id | int | Identifier of actual crystal used in acquisition – if not given 			in the CrystallographyExperiment
+sub_sample_id | int | Identifier of actual crystal used in acquisition – if not given in the CrystallographyExperiment
 annotation | str |  
 _Acquisition_: |   |  
 exposure_time | cloat |  
@@ -94,20 +94,20 @@ image_width | float | width of scan.
 energy | float |  
 transmission | % |  
 _Detector_: |   |  
-detector_distance | float | NB, we do NOT store resolution. The detector distance is clearly 			defined, the resolution is not.
+detector_distance | float | NB, we do NOT store resolution. The detector distance is clearly defined, the resolution is not.
 detector_binning_mode | Enum |  
 detector_roi_mode | Enum |  
 beam_position | (float, float) | Position on detector, determines detector offset.
 beam_size | (float, float) |  
 beam_shape | Enum |  
 _Scan and position_: |   |  
-axis_positions_start | dict | Starting position of all axes, rotations or translations, 			including detector distance, by name.
+axis_positions_start | dict | Starting position of all axes, rotations or translations, including detector distance, by name.
 scan_axis | Enum | Name of main scanned axis
-overlap | float | Overlap between successive images. May be negative if images are 			not contiguous. Is this still necessary??
-axis_positions_end | dict | Positions at end of sweep for all axes that are scanned. NB scans 			may be acquired out of order, so this determines the limits of the 			sweep, not the temporal start and end points.
-num_triggers | int | Instructions for how to set up detector and acquisition – do not 			modify meaning of other parameters.
+overlap | float | Overlap between successive images. May be negative if images are not contiguous. Is this still necessary??
+axis_positions_end | dict | Positions at end of sweep for all axes that are scanned. NB scans may be acquired out of order, so this determines the limits of the 			sweep, not the temporal start and end points.
+num_triggers | int | Instructions for how to set up detector and acquisition – do not modify meaning of other parameters.
 num_images_per_trigger | int | Ibid.
-scans | list[Scan] | Subdivisions of sweep – NB need not be  contiguous, or in order, 			or add up to entire sweep.
+scans | list[Scan] | Subdivisions of sweep – NB need not be  contiguous, or in order, or add up to entire sweep.
 _Files_: |   | Needs expansion for HDF5 and MX, and even more for e.g. SSX
 prefix | str |  
 run_number | int |  
@@ -130,7 +130,7 @@ There is no separate schema(s) for a diffraction plan. Instead you  simply make 
 
 The connections of crystals to containers and the links to Jobs and Datasets are described under the generic model. What remains is to specify the metadata.  The different kinds of SampleHolder (used for Sample tracking) will need metadata to specify layout of the various containers (e.g. organisation of plates) and which other containers they can hold;  Samples may need data to describe attached images, and SubSamples will need metadata to connect them to holder positions and to particular sections of attached images.  
 
-The SampleData schema describes the actual contents of a Sample. For now the data in this draft are limited to the data from the Crystal and ProteinConstruct classes from the Icebear sample shipping model v0.3.0 (https://icebear.fi/shiplink/schemadoc/?schema=https://icebear.fi/shiplink/v0_3_0/schema.json), with some minor additions. One might, if desired,  give a more detailed sample description, including concentration of the various components, cryoprotection, etc. 
+The SampleData schema describes the actual contents of a Sample. For now the data in this draft are limited to the data from the Crystal and ProteinConstruct classes from the [Icebear sample shipping model v0.3.0](https://icebear.fi/shiplink/schemadoc/?schema=https://icebear.fi/shiplink/v0_3_0/schema.json), with some minor additions. One might, if desired,  give a more detailed sample description, including concentration of the various components, cryoprotection, etc. 
 
 The SampleData schema describes the data that would be attached to the Sample object in the model skeleton, but they apply more widely. Processing Jobs and Datasets generally do not have a direct relation to a single Sample – but still need many of the same kinds of information – so SampleData records (fully or partially filled in) could be attached to other schemas to carry this information.
 
@@ -150,7 +150,7 @@ components | List[str] | other components used in the Sample liquid (e.g. binder
 
 ### Unit Cell
 
-The UnitCell is a standard data structure. We use space group names instead of space group numbers, to allow users to specify non-standard settings. The crystal_classes is a list of arithmetic crystal class names (see https://onlinelibrary.wiley.com/iucr/itc/Cb/ch1o4v0001/), that describe essentially the combination  of point group and Bravais lattice, disregarding the location of screw axes or glide planes. The list of crystal class names serves to specify partial or ambiguous symmetry information.
+The UnitCell is a standard data structure. We use space group names instead of space group numbers, to allow users to specify non-standard settings. The crystal_classes is a list of [arithmetic crystal class names](https://onlinelibrary.wiley.com/iucr/itc/Cb/ch1o4v0001/), that describe essentially the combination  of point group and Bravais lattice, disregarding the location of screw axes or glide planes. The list of crystal class names serves to specify partial or ambiguous symmetry information.
 
 **UnitCell** |   |  
 -- | -- | --
@@ -281,7 +281,7 @@ Dataset | 8 | MXreflections | ResultAniso | 7 |   |   |  
 
 ### Use case 5 – complex processing
 
-This example shows the features available for more complex processing, groped togetehr in a single example. Processing job 200 works on data from experiment 203 and 207, but uses a derived Dataset for one of the sweeps, possibly to exclude some image ranges, or to add some program-specific metadata parameter. In addition to the images, the processing job takes a reference MTZ file as input, and produces more than one output Dataset. Since the processing uses data from more than one experiment it is not associated with a single Sample. Sample data (macromolecule, ligands, expected unit cell, etc.) will instead be put into the input_parameters of Job 209, as a SampleData record. 
+This example shows the features available for more complex processing, groped together in a single example. Processing job 200 works on data from experiment 203 and 207, but uses a derived Dataset for one of the sweeps, possibly to exclude some image ranges, or to add some program-specific metadata parameter. In addition to the images, the processing job takes a reference MTZ file as input, and produces more than one output Dataset. Since the processing uses data from more than one experiment it is not associated with a single Sample. Sample data (macromolecule, ligands, expected unit cell, etc.) will instead be put into the input_parameters of Job 209, as a SampleData record. 
 
 Class | ID | type | role | sourceID | inputIDs | derivedFrom
 -- | -- | -- | -- | -- | -- | --
