@@ -162,3 +162,65 @@ beta | float |  
 gamma | float |  
 space_group_name | Enum | Space group name (unlike the SG number, this supports non-standard 			settings)
 crystal_classes | List[str] | Arithmetic crystal class names; to specify partial information or 			ambiguous symmetry
+
+
+# Object Model
+
+## Introduction
+
+This document shows the basic skeleton of the generic kind of LIMS model that the API/metadata are supposed to latch on to. This model is not the main purpose of the working group,  and the implementation in actual LIMS systems may be quite different from this. But you cannot sensibly plan an API or a series of metadata without at least some general idea of the kind of slots available for your data to fit into. In practice there will be all kinds of different data structures modeled for specific kinds of data. But all of these can be seen as belonging to only three different kinds of ‘thing’:
+
+![image](https://github.com/rhfogh/mxlims_data_model/assets/9820176/c80c55b9-b864-479d-8caa-0d7d5e170137)
+**Overview diagram of the generic LIMS model**
+
+The Sample slot covers crystals, pucks, plates, pins and grids, etc.. The Job slot covers both actual experiments and calculations, which both produce Datasets. And Datasets can be any heterogeneous collection of data files that are considered, and addressed as a unit. Each slot has a `parameters` field for structured metadata, and a`type` slot that  distinguishes between e.g. plates and grids, MX measurements, XRF spectra, and calculations, rotation data and mesh scans, and that allows you to validate the data you attach.
+
+These are ‘things’ that need to be identified and tracked (hence the UUID),  For e.g. a Unit Cell, you do not need to know whether two records point to the ‘same’ unit cell – you just compare the values.  But for a Dataset you need to be able to connect it back to specific samples, experiments and calculations. These three ‘things’, with the links between them, allow you to track the provenance of all your data through the calculations that produced it, the experiments that measured it, and to the samples that it was derived from. Another way of looking at this is to think of a MongoDB storage.  Most of the information is stored as values in JSON data structures, but there are a few objects that have to appear in actual database tables, with links and foreign keys, to connect the data together. 
+
+## Details
+
+If you are mainly interested in the API/metadata it is probably enough to read the introduction and skip the rest of this section. But here is the detailed working out of the model, as justified by the use cases in the next subsection
+
+![image](https://github.com/rhfogh/mxlims_data_model/assets/9820176/57556a02-fe6f-4770-b152-feeefb297bae)
+**Detail diagram of generic LIMS model**
+
+This diagram shows the underlying LIMS model, with the attributes and links necessary to connect the data – and that must one way or the other be dealt with in the LIMS. The detailed modeling will be handled in the API/metadata, which is dealt with in another document. The ‘type’ field determines which metadata can be attached to each object. The ‘parameters’ fields hold structured metadata, which will include a field for site- or program-specific data. Each Job has a one-to-many link to output Datasets, and a many-to-many link (transmitted via the JobInput class) to different kinds of input Datasets. The Sample, SubSample and SampleHolder are discussed in more detail below; the Sample Holder is only necessary for sample tracking. The ADMINISTRATION’ box is a placeholder for things like sessions, projects, users, and access permissions, which are not part of the model shown here, but which will require some minimum interaction in the API in order to define access permission on newly created objects.
+
+It will be noted that the entire model requires only a few database tables, with dictionaries for metadata, and that there is no requirement (so far) for supporting object IDs / crosslinks within the metadata. In a point raised by Dectris, it would be possible if desired to add an extra table for tags, that would allow grouping Datasets (through shared tags) and connecting metadata to the groups. 
+
+The metadata structure would use the same data schemas as the API. The structured data that could be attached to an object would be determined by its ‘type’ field, but the schemas could be used in a number of different contexts.  For instance, a UnitCell data structure could be used in whatever context required unit cell data. To simplify the modeling we would use the same schema to specify input parameters and to store with the actual result, so that a  diffraction plan or processing plan would use the same schema as the experiment or processing job. In a more complex example, the schema specifying a diffraction Sweep could serve both in the diffraction plan, in passing information to the acquisition queue, and in describing the result Dataset. 
+
+### Job class
+Depending on the type, the Job could specify either an actual experiment, or a processing job or calculation. Since a Job (or experiment) can have multiple input and output data sets, the Job, rather than the Dataset,  is the natural unit for the user to look at in overviews. The Job can have links to multiple input Datasets, with the type of the link specified by the JobInput.role, allowing you to distinguish e.g. between calculation input and reference data. 
+
+### Dataset class
+A Dataset could be produced either by an experiment or a processing job (or an ‘import job’, if desired) and could be of any type, as specified by the `type` field. The `role` serves to distinguish  between different outputs of the same type from as single source, e.g. between characterisation and acquisition sweep data from the same experiment.  The Dataset points to the files with the actual data, in a manner which would depend on the type and using information stored as part of the metadata. The same data could be stored in a number of complex ways, e.g.  as individual images, as a single multi-image files, or as part of a larger HDF5 data structure, and the file specification will have to support any of these, including specifying subsets of larger data structures. 
+
+The (optional)  ‘source’ link leads from the Dataset to the Job that created it, for tracking purposes. The ‘derived_from’ link provides an alternative provenance. It may be that the input to a calculation uses only part of a Dataset, e.g. after filtering out unwanted images. It may also be that you need to attach parameters to calculation input that belong neither to the Dataset as such, not to the calculation, but to the combination of the two, e.g. a weight parameter. In either case you can create a duplicate Dataset record with the data contents and parameters you need, and use the derived_from link for provenance tracking. In general one would not duplicate the actual data files, but only the Dataset record pointing to them.
+
+### JobInput class
+
+The JobInput class is necessary to support a many-to-many link between Jobs and Datasets. The `role` attribute describes only the role of the dataset within the Job, e.g. ‘reference’ would mean that this particular dataset was used as reference data within the job. The `role` type has been left as `str` rather than `Enum` for now, in case it prove difficult to model all the roles that might be needed by various processing programs. If we want to make the Job.inputs links ordered (i.e. lists instead of sets) we could add an `ordinal` attribute to JobInput. 
+
+### Sample handling
+The area of Samples requires some explanation. The SampleHolder is something that (recursively) contains Samples, e.g. a Dewar, puck or plate. These serve only for sample tracking. A SubSample, on the other hand, is the diffracting matter that you are using to acquire a single Dataset – in most cases we could also have called it ‘Crystal’.  A Sample, finally, is a sample holder that is associated with a given preparation and sample composition, and that directly contains crystals (SubSamples). A Sample could be a drop, a loop on a pin, or a grid or other SSX sample holder. The model needs to deal with both Samples and SubSamples because Samples (e.g. for SSX) can contain a great number of SubSamples, possibly in random locations, and because the SubSamples may only be identified during the experiment, e.g. by grid scan. An experiment is performed on  only one Sample, but may apply to either a single crystal or multiple crystals within it. To deal with these situation we are putting the SampleData (macromolecule, ligands, unit cells, ...) inside the Sample and linking the Sample to the Job. SubSamples are identified by the Sample they are part of and a sub_sample_id. Jobs have an optional sub_sample_id for the (common) case where an experiment only applies to a single crystal. Experimental Datasets can be connected to SubSamples via the Job-Sample link and a sub_sample_id in the Dataset parameters. Processing Jobs and processed Datasets should not have direct link to a Sample object, since they quire frequently do not arise from a single Sample. To provide sample information to processing jobs, e.g. protein, ligands, unit cells, we would instead put SampleData as part of the Job and Dataset metadata. 
+
+## Use case examples
+
+Examples of model use for the use cases in the discussion (see https://github.com/rhfogh/mxlims_data_model/discussions/8). Note that the `type` and `role` values have been chosen to be illustrative, and are not intended as the final values to use. The number of `Characterisation` and `Centring` Datasets will vary between actual experiments, so  this is just an example. 
+
+### Use case 1 – Single-sweep MX acquisition
+
+Simple single-sweep data acquisition. ‘Images’ is the role name to use in the JobInput class.
+
+ID | type | role | sourceID | inputIDs
+-- | -- | -- | -- | --
+1 | MXexperiment |   |   |  
+2 | MeshScan | Centring | 1 |  
+3 | LineScan | Centring | 1 |  
+4 | LineScan | Centring | 1 |  
+5 | Sweep | Characterisation | 1 |  
+5 | Sweep | Acquisition | 1 |  
+6 | MXprocessing | - | - | Images:(5,)
+7 | MXreflections | ResultAniso | 6 |  
+
