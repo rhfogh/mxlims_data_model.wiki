@@ -335,7 +335,7 @@ ordinal | int | acquisition 			order within experiment (not just within sweep)
 
 ## LogisticalSample
 
-       The LogisticalSample is just the abstract superclass, and the individual schemas will be as described in Ed Daniel’s Sample shipping proposal. The main difference is that the link to contents would be called `contents` at all levels, so that Shipment.contents’ replace the proposed `Shipment.dewars` and `Shipment.plates`. As well, of course, as there being some additional links at all levels, as described in the core model. 
+The LogisticalSample is just the abstract superclass, and the individual schemas will be as described in Ed Daniel’s Sample shipping proposal. The main difference is that the link to contents would be called `contents` at all levels, so that Shipment.contents’ replace the proposed `Shipment.dewars` and `Shipment.plates`. As well, of course, as there being some additional links at all levels, as described in the core model. 
 
 ## SamplePreparation
 
@@ -362,7 +362,7 @@ identifiers | List[Identifier] | Identifiers 			of this sample
 
 ## Crystal
 
-The Crystal is a subtype of LogisticalSample, a combination of the `Mounted crystal` and the In-Situ crystal` classes, combining the specific properties for each (`positionInPin`,  `imageRegion` and `plateRegion` and making them optional. This is just a case of the general principle of preferring fewer schemas with optional fields to many, precise schemas. On similar lines the ImageRegion and PlateRegion (with separate links) have been replaces by a more general, multi-purpose ‘Region’ in parallel with an optional ‘image’ property.  
+The Crystal is a subtype of LogisticalSample, a combination of the `Mounted crystal` and the `In-Situ crystal` classes, combining the specific properties for each (`positionInPin`,  `imageRegion` and `plateRegion` and making them optional. This is just a case of the general principle of preferring fewer schemas with optional fields to many, precise schemas. On similar lines the ImageRegion and PlateRegion (with separate links) have been replaces by a more general, multi-purpose ‘Region’ in parallel with an optional ‘image’ property.  
 
 Crystal |   | A 			type of LogisticalSample. Matches `MountedCrystal` and 			`In-situCrystal`
 -- | -- | --
