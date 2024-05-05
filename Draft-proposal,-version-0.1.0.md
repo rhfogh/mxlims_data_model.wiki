@@ -137,7 +137,7 @@ role | str | Role 			of Dataset relative to the source Job. E.g. `result`, 			`c
 sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.datasets
 derived_from_id | UUID | Optional. 			UUID for Dataset from which this Dataset was derived
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | <NAMESPACE>_Dataset | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
+<namespace>_extensions | NAMESPACE_Dataset | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 
 
 The Dataset is the superclass for any type of datasets, images,
@@ -177,7 +177,7 @@ input_data | list(Dataset) | Input 			data sets (pre-existing)
 reference_data | list(Dataset) | Reference 			Datasets
 results | list(Dataset) | Datasets 			produced by Job
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | <NAMESPACE>_Job | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
+<namespace>_extensions | NAMESPACE_Job | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 
 Depending on the type, the Job could specify either an actual experiment, or a processing job or calculation. Since a Job (or experiment) can have multiple input and output data sets, the Job, rather than the Dataset, is the natural unit for the user to look at in overviews.  The data produced by a Job are found in the `results` link. Job input can be specified as `input_data` (to be processed), `reference_data`, and `templates`. Templates contain the same kind of Dataset records as the results (avoiding the need for separate ‘diffraction plan’ schemas), but contain input parameters and are used to handle e.g. diffraction plans and processing plans. Templates would often be sparsely populated, and should not contain any links to actual files.
 
@@ -194,7 +194,7 @@ contents | list(LogisticalSample) | optional 			link – LogisticalSample contai
 jobs | list(Job) | Jobs 			(templates, planned, initiated, or completed) for 			LogisticalSample.
 datasets | list(Dataset) | Datasets 			(templates, planned, initiated, or completed) for 			LogisticalSample.
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | <NAMESPACE>_LogisticalSample | Extensions 			governed by registered schema starting wi <NAMESPACE> (e.g. 			‘GPHL’)
+<namespace>_extensions | NAMESPACE_LogisticalSample | Extensions 			governed by registered schema starting with NAMESPACE (e.g. 			‘GPHL’)
 
 
 The LogisticalSample describes the
@@ -223,7 +223,7 @@ SamplePreparation |   | Abstract 			‘Superschema’ for Sample preparations (
 uuid | UUID | Globally 			unique identifier.
 samples | List(LogisticalSample) | LogisticalSamples 			with contents from this SamplePreparation)
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | <NAMESPACE>_SamplePreparation | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
+<namespace>_extensions | NAMESPACE_SamplePreparation | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 
 
 The SamplePreparation describes the
