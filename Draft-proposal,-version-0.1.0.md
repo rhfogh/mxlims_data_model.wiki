@@ -284,7 +284,7 @@ role | str | Role 			of Dataset relative to the source Job. E.g. result`, 			`ac
 sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.datasets
 derived_from_id | UUID | Optional. 			UUID for Dataset from which this Dataset was derived
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | <NAMESPACE>)_Sweep | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
+namespace_extensions | NAMESPACE_Sweep | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 General 			parameters: |   |  
 annotation | str |  
 Acquisition: |   |  
@@ -350,7 +350,7 @@ Object-level 			attributes |   |  
 uuid | UUID | Globally 			unique identifier.
 samples | list(LogisticalSample) | LogisticalSamples 			whose contents are from this SamplePreparation
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | <NAMESPACE>_SamplePreparation | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL)
+namespace_extensions | NAMESPACE_SamplePreparation | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL)
 General: |   |  
 crystal_forms | List[CrystalForm] | List 			of possible crystal forms
 radiation_sensitivity | float | Radiation 			sensitivity relative to standard crystal
@@ -360,3 +360,97 @@ components | list(Component) | other 			components used in the Sample liquid (e.
 identifiers | List[Identifier] | Identifiers 			of this sample
 
 
+## Crystal
+
+The Crystal is a subtype of LogisticalSample, a combination of the `Mounted crystal` and the In-Situ crystal` classes, combining the specific properties for each (`positionInPin`,  `imageRegion` and `plateRegion` and making them optional. This is just a case of the general principle of preferring fewer schemas with optional fields to many, precise schemas. On similar lines the ImageRegion and PlateRegion (with separate links) have been replaces by a more general, multi-purpose ‘Region’ in parallel with an optional ‘image’ property.  
+
+Crystal |   | A 			type of LogisticalSample. Matches `MountedCrystal` and 			`In-situCrystal`
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+preparation | SamplePreparation | optional 			link – The Sample preparation taht applies to this 			LogisticalSample and all its contents
+container | LogisticalSample | optional 			link – LogisticalSample containing this one
+contents | empty 			list | contents 			must always be empty for this case
+jobs | list(Job) | Jobs 			(templates, planned, initiated, or completed) for 			LogisticalSample.
+datasets | list(Dataset) | Datasets 			(templates, planned, initiated, or completed) for 			LogisticalSample.
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_Crystal | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+Content: |   |  
+image | CrystalImage |  
+region | Region | optional 			Region. Matches `In-situCrystal.imageRegion` or `.plateRegion`
+position | int | optional 			position. Matches `MountedCrystal.position`
+
+
+## Other schemas
+
+### Sample Contents
+
+Macromolecule and Component are just different
+names for the `Protein` and `Ligand` schemas proposed by Ed Daniel.
+
+
+Macromolecule |   | Matches 			`Protein`. Incomplete
+-- | -- | --
+acronym | str | Matches 			`proteinAcronym`
+identifiers | List[Identifier] | Identifiers 			of this sample
+
+
+Component |   | Matches 			`Ligand`. Incomplete.
+-- | -- | --
+identifiers | List[Identifier] | Identifiers 			of this sample
+
+
+### Regions and images
+
+The Region schema combines the schemas for `Image Region`, `Plate
+Region`, `Region`, `Point`, `Line`, `Circle`, `Rectangle`, and
+`Polygon`, whereas CrystalImage is simply a renaming for `DropImage`.
+As I understand it, you can get multiple crystals, with images, also
+on pins with CrystalDirect technology.
+
+
+Region |   | Matches 			`Region`
+-- | -- | --
+regionType | Enum | Matches 			`Point`, `Circle`, `Line`, `Rectangle`, `Polygon`
+units | Enum | Units 			used for defined points
+points | list((float, 			float)) | From 			1 to n points required to define region
+radius | float | Radius. 			Used only for circle.
+
+
+CrystalImage |   | Exact 			match to `Drop Image`. Not further specified here
+-- | -- | --
+
+
+CrystalForm |   | Matches 			`Crystal Form`
+-- | -- | --
+a | float |  
+b | float |  
+c | float |  
+alpha | float |  
+beta | float |  
+gamma | float |  
+space_group_name | str | Space 			group name (unlike the SG number, this supports non-standard 			settings)
+crystal_class_names | List[str] | Arithmetic 			crystal class names; to specify partial information or ambiguous 			symmetry
+
+
+# MX Processing
+
+This part of the model is still incomplete, and there are a number of outstanding questions that need answering. The details will be added as soon as possible
+
+
+The model for this part includes CrystallographyProcessing (a Job), ReflectionSet (a Dataset), ReflectionShell, and some  low-level data structures (ObservedCriterion, QualityFactor, Ellipsoid, and SortedEllipsoid). The input is based on the mmCIF categories reflns and reflns_shell (https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/) and the input specification to MRFANA. The idea is that values should be mapped directly to the relevant mmCIF fields, since these 1) are precisely defined, 2) will eventually be used for storing the data in the PDB. Using MRFANA input parameters to specify cutoffs etc. should make it possible to specify comparable data treatment for different programs and synchrotrons, since MRFANA is open-source and specifically designed to provide reproducible quality factors in different software environments. 
+
+
+## CrystallographyProcessing
+
+Unlike MX experiments this Job actually does require input datasets, and this schema shows the need for multiple types of input data, to wit ‘input_data’ and ‘reference_data’. Other types of processing job might require more links at this level. When passed around as JSON documents input_data, reference_data and result would simply be included in the document – note that the schemas contain only the metadata, whereas the actual data live in the pointed-to files.  Within a LIMS system these links would presumably be handled as foreign keys between tables, but that is up to individual implementations.
+
+
+
+# Object Model
+
+Implementing this model (also) within a LIMS system would presumably require some kind of table structure. As discussions have been going until now, the preferred approach would be to have a minimum of tables and keep most of the data in metadata dictionaries, as done e.g. in MongoDB. Below one proposal for how the present model might be implemented in a limited number of tables. The diagram shows the foreign keys and intra-LIMS links that would be needed. Clearly the implementation would be up to the LIMS system programmers, but this should at least show one possibility.
+
+The Job.results link is a simple one-to-many link, but the links between the Job and Dataset that describe Job input are the most complicated part of the model. Since the `input_data`, `templates` and `reference_data` links are all many-to-many, the JobInputLink class is required to represent them. The `JobInputLink.role` attribute would be either ‘input_data’, ‘reference_data’  or ‘templates’in these cases. Alternatively Job.templates could be handled simply by not giving them a UUID and including them in the metadata – which would mean that each template could be used only once.. If necessary this structure could be used to handle additional kinds of links between Job and Dataset.
+
+![ObjectModel_v10 drawio](https://github.com/rhfogh/mxlims_data_model/assets/9820176/2d87f116-7e5a-4bd8-9716-0d0b8d4a91bb)
