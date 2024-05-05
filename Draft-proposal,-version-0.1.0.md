@@ -1,19 +1,3 @@
-<!DOCTYPE html>
-<html>
-<head>
-	
-	<title></title>
-	<meta name="generator" content="LibreOffice 24.2.1.2 (Linux)"/>
-	<style type="text/css">
-		@page { size: 21cm 29.7cm; margin: 2cm }
-		h3 { color: #000000; text-align: left; orphans: 2; widows: 2; margin-top: 0.25cm; margin-bottom: 0.21cm; direction: ltr; background: transparent; page-break-after: avoid }
-		h3.western { font-family: "Liberation Sans", serif; font-size: 14pt; so-language: en-GB; font-weight: bold }
-		h3.cjk { font-family: "FandolFang R"; font-size: 14pt; so-language: zh-CN; font-weight: bold }
-		h3.ctl { font-family: "Droid Sans Devanagari"; font-size: 14pt; so-language: hi-IN; font-weight: bold }
-		h2 { color: #000000; text-align: left; orphans: 2; widows: 2; margin-top: 0.35cm; margin-bottom: 0.21cm; direction: ltr; background: transparent; page-break-after: avoid }
-		h2.western { font-family: "Liberation Sans", serif; font-size: 16pt; so-language: en-GB; font-weight: bold }
-		h2.cjk { font-family: "FandolFang R"; font-size: 16pt; so-language: zh-CN; font-weight: bold }
-		h2.ctl { font-family: "Droid Sans Devanagari"; font-size: 16pt; so-language: hi-IN; font-weight: bold }
 This version, which has been jumped from 0.0.5 to 0.1.0 is no longer
 a discussion starter, but an actual proposal. Once people have
 reacted to it, and it has been harmonised with the recent proposal
@@ -156,51 +140,94 @@ extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid w
 <namespace>_extensions | <NAMESPACE>_Dataset | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
 
 
-<p class="western" align="left" style="line-height: 100%; margin-bottom: 0cm">
-<br/>
+The Dataset is the superclass for any type of datasets, images,
+reflection files, models, maps, etc. The actual data files are stored
+separately, but the Dataset must contain the file pointers. Since the
+same data could be stored in a number of complex ways, e.g. as
+individual images, as a single multi-image files, or as part of a
+larger HDF5 data structure, the file specification must support any
+of these, including specifying subsets of larger data structures. A
+Dataset is characterised by its role, which defines it relative to
+the experiment or calculation that created it. For jobs that also
+create intermediate or secondary results, the Dataset(s) that are the
+intended output should have role of `result`.
 
-</p>
-<h1 class="western" align="left" style="orphans: 2; widows: 2"><br/>
-<br/>
+The (optional) `source` link leads
+from the Dataset to the Job that created it, for tracking purposes.
+The `derived_from_id` provides an alternative provenance. It may be
+that the input to a calculation uses only part of a Dataset, e.g.
+after filtering out unwanted images. It may also be that you need to
+attach parameters to calculation input that belong neither to the
+Dataset as such, not to the calculation, but to the combination of
+the two, e.g. a weight parameter. In either case you can create a
+duplicate Dataset record with the data contents and parameters you
+need, and use the derived_from_id for provenance tracking. In general
+one would not duplicate the actual data files, but only the Dataset
+record pointing to them.
 
-</h1>
-<ol start="5">
-	<li><h1 class="western" align="left" style="margin-top: 0cm; page-break-before: always">
-	# MX Processing</h1></li>
-</ol>
-<p class="western" align="left">This part of the model is still
-incomplete, and there are a number of outstanding questions that need
-answering. Bullet points that start with NBNB contain points for
-discussion.</p>
-<p class="western" align="left">The model for this part includes
-CrystallographyProcessing (a Job), ReflectionSet (a Dataset),
-ReflectionShell, and some  low-level data structures
-(ObservedCriterion, QualityFactor, Ellipsoid, and SortedEllipsoid).
-The input is based on the mmCIF categories reflns and reflns_shell
-(<font color="#000080"><u><a href="https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/">https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/</a></u></font>)
-and the input specification to MRFANA. The idea is that values should
-be mapped directly to the relevant mmCIF fields, since these 1) are
-precisely defined, 2) will eventually be used for storing the data in
-the PDB. Using MRFANA input parameters to specify cutoffs etc. should
-make it possible to specify comparable data treatment for different
-programs and synchrotrons, since MRFANA is open-source and
-specifically designed to provide reproducible quality factors in
-different software environments. 
-</p>
-<ol>
-	<ol>
-		<li><h2 class="western" align="left">## CrystallographyProcessing</h2></li>
-	</ol>
-</ol>
-<p class="western" align="left">Unlike MX experiments this Job
-actually does require input datasets, and this schema shows the need
-for multiple types of input data, to wit ‘input_data’ and
-‘reference_data’. Other types of processing job might require
-more links at this level. When passed around as JSON documents
-input_data, reference_data and result would simply be included in the
-document – note that the schemas contain only the metadata, whereas
-the actual data live in the pointed-to files.  Within a LIMS system
-these links would presumably be handled as foreign keys between
-tables, but that is up to individual implementations.</p>
-</body>
-</html> 
+## Job
+
+
+Job |   | Abstract 			‘Superschema’  for experiments and processing jobs
+-- | -- | --
+uuid | UUID | Globally 			unique identifier.
+sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.jobs
+templates | list(Dataset) | Templates 			with parameters for output datasets – e.g. diffraction plan, 			processing plan
+input_data | list(Dataset) | Input 			data sets (pre-existing)
+reference_data | list(Dataset) | Reference 			Datasets
+results | list(Dataset) | Datasets 			produced by Job
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+<namespace>_extensions | <NAMESPACE>_Job | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
+
+Depending on the type, the Job could specify either an actual experiment, or a processing job or calculation. Since a Job (or experiment) can have multiple input and output data sets, the Job, rather than the Dataset, is the natural unit for the user to look at in overviews.  The data produced by a Job are found in the `results` link. Job input can be specified as `input_data` (to be processed), `reference_data`, and `templates`. Templates contain the same kind of Dataset records as the results (avoiding the need for separate ‘diffraction plan’ schemas), but contain input parameters and are used to handle e.g. diffraction plans and processing plans. Templates would often be sparsely populated, and should not contain any links to actual files.
+
+
+## LogisticalSample
+
+
+LogisticalSample |   | Abstract 			‘Superschema’ For logistical samples (from Dewars and Plates 			to drops or crystal-containing regions)
+-- | -- | --
+uuid | UUID | Globally 			unique identifier.
+preparation | SamplePreparation | optional 			link – The Sample preparation that applies to this 			LogisticalSample and all its contents
+container | LogisticalSample | optional 			link – LogisticalSample containing this one
+contents | list(LogisticalSample) | optional 			link – LogisticalSample contained in this one
+jobs | list(Job) | Jobs 			(templates, planned, initiated, or completed) for 			LogisticalSample.
+datasets | list(Dataset) | Datasets 			(templates, planned, initiated, or completed) for 			LogisticalSample.
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+<namespace>_extensions | <NAMESPACE>_LogisticalSample | Extensions 			governed by registered schema starting wi <NAMESPACE> (e.g. 			‘GPHL’)
+
+
+The LogisticalSample describes the
+kind of samples you ship, giving a nested series of containers from
+Shipment at the top down to crystals (mounted or in-situ) at the
+bottom of the hierarchy. The LogisticalSample can be linked to either
+Jobs or Datasets at any level. This is overkill, necessary to make
+the class generic, but depending on the experiment type you can have
+meaningful links to experiments not only
+from individual crystals, but also from drops, SSX or XFEL grids or
+streams, or multicrystal loops, and in some experiment types (e.g.
+preparations of cubic lipid phase) you do not identify the individual
+crystals until partway through the experiment. 
+
+Note that diffraction plans or
+processing plans are specified by adding Job objects (with template
+Datasets) that contain the parameters you want to use for acquisition
+(including characterisation or centring if desired) or processing.
+
+
+## SamplePreparation
+
+
+SamplePreparation |   | Abstract 			‘Superschema’ for Sample preparations (describing sample 			content)
+-- | -- | --
+uuid | UUID | Globally 			unique identifier.
+samples | List(LogisticalSample) | LogisticalSamples 			with contents from this SamplePreparation)
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+<namespace>_extensions | <NAMESPACE>_SamplePreparation | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
+
+
+The SamplePreparation describes the
+actual content of the Sample, as well as the identifiers that point
+back to the act of preparing it. The Sample could refer to multiple
+crystals and in some cases (e.g. SSX) even to multiple grids or
+streams. 
