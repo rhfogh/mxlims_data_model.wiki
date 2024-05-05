@@ -137,7 +137,7 @@ role | str | Role 			of Dataset relative to the source Job. E.g. `result`, 			`c
 sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.datasets
 derived_from_id | UUID | Optional. 			UUID for Dataset from which this Dataset was derived
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | NAMESPACE_Dataset | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
+namespace_extensions | NAMESPACE_Dataset | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 
 
 The Dataset is the superclass for any type of datasets, images,
@@ -177,7 +177,7 @@ input_data | list(Dataset) | Input 			data sets (pre-existing)
 reference_data | list(Dataset) | Reference 			Datasets
 results | list(Dataset) | Datasets 			produced by Job
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | NAMESPACE_Job | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
+namespace_extensions | NAMESPACE_Job | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 
 Depending on the type, the Job could specify either an actual experiment, or a processing job or calculation. Since a Job (or experiment) can have multiple input and output data sets, the Job, rather than the Dataset, is the natural unit for the user to look at in overviews.  The data produced by a Job are found in the `results` link. Job input can be specified as `input_data` (to be processed), `reference_data`, and `templates`. Templates contain the same kind of Dataset records as the results (avoiding the need for separate ‘diffraction plan’ schemas), but contain input parameters and are used to handle e.g. diffraction plans and processing plans. Templates would often be sparsely populated, and should not contain any links to actual files.
 
@@ -194,7 +194,7 @@ contents | list(LogisticalSample) | optional 			link – LogisticalSample contai
 jobs | list(Job) | Jobs 			(templates, planned, initiated, or completed) for 			LogisticalSample.
 datasets | list(Dataset) | Datasets 			(templates, planned, initiated, or completed) for 			LogisticalSample.
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | NAMESPACE_LogisticalSample | Extensions 			governed by registered schema starting with NAMESPACE (e.g. 			‘GPHL’)
+namespace_extensions | NAMESPACE_LogisticalSample | Extensions 			governed by registered schema starting with NAMESPACE (e.g. 			‘GPHL’)
 
 
 The LogisticalSample describes the
@@ -223,7 +223,7 @@ SamplePreparation |   | Abstract 			‘Superschema’ for Sample preparations (
 uuid | UUID | Globally 			unique identifier.
 samples | List(LogisticalSample) | LogisticalSamples 			with contents from this SamplePreparation)
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-<namespace>_extensions | NAMESPACE_SamplePreparation | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
+namespace_extensions | NAMESPACE_SamplePreparation | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 
 
 The SamplePreparation describes the
@@ -231,3 +231,132 @@ actual content of the Sample, as well as the identifiers that point
 back to the act of preparing it. The Sample could refer to multiple
 crystals and in some cases (e.g. SSX) even to multiple grids or
 streams. 
+
+
+# MX Acquisition
+
+## CrystallographyExperiment
+
+This class is a type of Job; the schema contains information and results that applies to the experiment as a whole, regardless of the number of sweeps. The templates (‘diffraction plan’) could contain either generic Sweep records (such as ‘Characterisation’ and ‘Acquisition’) or a complete list of Dataset metadata records, such as could be submitted to an acquisition queue.
+The target_resolution is the resolution that the user expects and wants to measure to, and does not have a direct relation to the detector distance.  ‘required resolution’ (‘measure only if better than...’) is not catered for in the model as it stands.
+
+
+CrystallographyExperiment |   | a 			type of Job
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.jobs
+templates | list(Dataset) | Templates 			with parameters for output datasets – e.g. diffraction plan, 			processing plan
+input_data | list(Dataset) | Input 			data sets (pre-existing)
+reference_data | list(Dataset) | Reference 			Datasets
+results | list(Dataset) | Datasets 			produced by Job
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_CrystallographyExperiment | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL)
+Input: |   |  
+experiment_kind | str | Native, 			MAD, SAD, ...
+experiment_strategy | str | MXPressE, 			GPhL_quick, ...
+target_resolution | float |  
+target_completeness | float |  
+target_multiplicity | float |  
+dose_budget | float |  
+characterisation_strategy | str |  
+recentring_strategy | str |  
+snapshot_count |   |  
+wedge_width | float | Input 			for interleaving strategy, actual scans are given explicitly in 			the sweep
+Output: |   |  
+start_time | Timestamp | Time 			job started
+completion_time | Timestamp | Time 			job completed
+job_status | Enum | Job 			status (e.g. Template, Ready, Pending, Running, Failed, Completed)
+measured_flux | float |  
+radiation_dose | float | Total 			radiation dose over experiment
+crystal_form | CrystalForm | As 			determined during characterisation
+
+
+## Sweep
+
+
+Sweep |   | a 			type of Dataset
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+source | Job | Optional. 			`return` link for Job.results
+role | str | Role 			of Dataset relative to the source Job. E.g. result`, 			`acquisition`,  `characterisation`, `centring`, `intermediate`
+sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.datasets
+derived_from_id | UUID | Optional. 			UUID for Dataset from which this Dataset was derived
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+<namespace>_extensions | <NAMESPACE>)_Sweep | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL’)
+General 			parameters: |   |  
+annotation | str |  
+Acquisition: |   |  
+exposure_time | float |  
+image_width | float | width 			of scan.
+energy | float |  
+transmission | % |  
+Detector 			parameters: |   |  
+detector_distance | float | NB, 			we do NOT store resolution. The detector distance is clearly 			defined, the resolution is not.
+detector_binning_mode | Enum |  
+detector_roi_mode | Enum |  
+beam_position | (float, 			float) | Position 			on detector, determines detector offset.
+beam_size | (float, 			float) |  
+beam_shape | Enum |  
+Scan 			and position parameters: |   |  
+axis_positions_start | dict | Starting 			position of all axes, rotations or translations, including 			detector distance, by name.
+scan_axis | Enum | Name 			of main scanned axis
+overlap | float | Overlap 			between successive images. May be negative if images are not 			contiguous. Is this still necessary??
+axis_positions_end | dict | Positions 			at end of sweep for all axes that are scanned. NB scans may be 			acquired out of order, so this determines the limits of the sweep, 			not the temporal start and end points.
+num_triggers | int | Instructions 			for how to set up detector and acquisition – do not modify 			meaning of other parameters.
+num_images_per_trigger | int | Ibid.
+scans | list[Scan] | Subdivisions 			of sweep – NB need not be  contiguous, or in order, or add up to 			entire sweep.
+File 			parameters: |   | NB. 			This assumes that path+file_type+prefix+run_number+image_no allows 			you to get an image. What more would we need?
+file_type | Enum | E.g. 			,cbf, .cbf.tgz, .hdf5, ...
+prefix | str |  
+run_number | int |  
+path | str |  
+
+
+The Sweep is a type of Dataset. The record is based on MX, but should work also for multi-crystal, and even SSX or XFEL experiments. In the latter two cases a lot of additional information would be needed.
+Note that the Sweep specifies a single, continuous sweep range, with equidistant images given by image_width, and all starting motor positions in axis_position_start. axis_positions_end contain the end point of the sweep, and must have at least the value for the scan_axis; sweeps changing more than one motor (e.g. helical scan) can be represented by adding more values to axis_positions_end. The default number of images can be calculated from the sweep range and image_width. The actual number of images, the image numbering, and the order of acquisition (including interleaving) follows from the list of Scans. The role should be set to ‘result’ for those sweeps that are deemed to be the desired result of the experiment; in templates you would prefer to use `acquisition` for the Dataset that gives the acquisition parameters. 
+
+
+## Scan
+
+The Scan describes a continuously acquired set of images that forms a subset of the Sweep of which they form part. The ordinal gives the acquisition order of sweeps across an entire multisweep experiment; this allows you to describe out-of-order acquisition and interleaving. 
+
+
+Scan |   | Subdivision 			of CollectionSweep
+-- | -- | --
+scan_position_start | float | Value 			of scan_axis for first image
+first_image_no | int | Image 			number to use for first image
+num_images | int |  
+ordinal | int | acquisition 			order within experiment (not just within sweep)
+
+
+# Samples
+
+## LogisticalSample
+
+       The LogisticalSample is just the abstract superclass, and the individual schemas will be as described in Ed Daniel’s Sample shipping proposal. The main difference is that the link to contents would be called `contents` at all levels, so that Shipment.contents’ replace the proposed `Shipment.dewars` and `Shipment.plates`. As well, of course, as there being some additional links at all levels, as described in the core model. 
+
+## SamplePreparation
+
+SamplePreparation (can anyone suggest a better name, btw?) is just a match to Ed Daniel’s `Sample` schema. There are a couple of proposed changes: 
+    • `protein` and `ligands` would be replaced by the more general ‘macromolecule’ and ‘component’.
+    • This proposal allows for more than one crystal form; might that not be a requirement sometimes?
+    • The radiation_sensitivity is a sample parameter that is needed for (some) strategy programs. 
+
+SamplePreparation |   | a 			type of SamplePreparation. Matches `Sample`
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+samples | list(LogisticalSample) | LogisticalSamples 			whose contents are from this SamplePreparation
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+<namespace>_extensions | <NAMESPACE>_SamplePreparation | Extensions 			governed by registered schema starting with <NAMESPACE> 			(e.g. ‘GPHL)
+General: |   |  
+crystal_forms | List[CrystalForm] | List 			of possible crystal forms
+radiation_sensitivity | float | Radiation 			sensitivity relative to standard crystal
+Content: |   |  
+macromolecule | Macromolecule | Macromolecule 			being investigated
+components | list(Component) | other 			components used in the Sample liquid (e.g. binders, substrates, 			metal ions, additives, ...)
+identifiers | List[Identifier] | Identifiers 			of this sample
+
+
