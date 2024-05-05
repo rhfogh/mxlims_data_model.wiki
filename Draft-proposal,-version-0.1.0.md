@@ -445,6 +445,7 @@ The model for this part includes CrystallographyProcessing (a Job), ReflectionSe
 
 Unlike MX experiments this Job actually does require input datasets, and this schema shows the need for multiple types of input data, to wit ‘input_data’ and ‘reference_data’. Other types of processing job might require more links at this level. When passed around as JSON documents input_data, reference_data and result would simply be included in the document – note that the schemas contain only the metadata, whereas the actual data live in the pointed-to files.  Within a LIMS system these links would presumably be handled as foreign keys between tables, but that is up to individual implementations.
 
+MORE TO COME
 
 
 # Object Model
