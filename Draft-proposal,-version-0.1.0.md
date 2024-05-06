@@ -43,7 +43,7 @@ for a large and changing scientific area rapidly becomes unwieldy.
 The number of tables proliferate, and it becomes impossible to make
 modifications without breaking existing code. The MongoDB approach
 helps in that you can version the metadata and support multiple
-versions in parallel. To further avoid these problems we are trying
+versions in parallel. To further avoid these problems, we are trying
 to limit the number of different schemas, and to keep them generic.
 Also we are allowing for additional keyword:value data in each
 object, either in namespaced extensions where each program or site
@@ -59,9 +59,9 @@ diagram below. It should be emphasised that the core model consists
 of *abstract* classes, and is not supposed to replace the specific
 schemas, but only to harmonise them. There are essentially four
 `things`, or abstract classes in the model (Jobs, Datasets,
-LogisticalSamples, and SamplePeparations). These abstract classes and
+LogisticalSamples, and SamplePreparations). These abstract classes and
 the links between them form the skeleton of the model.  Anything that
-can be referenced to from the outside must be a subclass of one of
+can be referenced from the outside must be a subclass of one of
 these four abstract classes, and all inter-object links should follow
 the core model. Each actual schema further defines the data for a
 given subtype like a Plate, Mounted Crystal, MX experiment,
@@ -87,13 +87,13 @@ The `type` field indicates the kind
 the subtype, i.e. which schema describes the object. This field will
 only be explicitly populated where the object type cannot be
 determined from context (as it can, for instance, in a Pydantic data
-structure). The  derived_from_id field serves only for provenance
-tracking and  will be stored as such also in JSON data.
+structure). The derived_from_id field serves only for provenance
+tracking and will be stored as such also in JSON data.
 
 When implemented as a JSON document,
 the links are translated as contents, and the two-way links could go
 either way. A Job document could contain a `sample` field with
-LogisticalSample JSON, and lists of datasets for results,  templates,
+LogisticalSample JSON, and lists of datasets for results, templates,
 input_data, and reference_data. However, you could also have a
 top-level Dataset, containing a `source` link with a Job, which in
 turn contained a ‘sample element, which contained a `preparation`
@@ -104,7 +104,7 @@ networks of JSON objects.
 The modelling here is heavily
 influenced by the need to support properly the acquisition and
 processing of multi-sweep experiments. In a model where you assume 1
-Sample : 1 Sweep : 1 processing result there is some sense in basing
+Sample : 1 Sweep : 1 processing result, there is some sense in basing
 your modelling and your viewers on purely Datasets with attached
 Metadata. But with multi-sweep experiments you need to be able to
 record and view information that applies to the experiment as such
@@ -113,16 +113,16 @@ single Sweep. Similarly multi-sweep processing, potentially producing
 several Datasets, cannot be accurately displayed if the only object
 you have available is the Dataset. Nor can you hang everything off
 Samples, once you admit the possibility of processing data jointly
-from multiple Samples. The introduction of the Job  object gives you
-a place to  hang information about the Experiments of the
+from multiple Samples. The introduction of the Job object gives you
+a place off which to hang information about the Experiments or the
 Calculations you are performing – which is likely what the users
 would be interested in – without having to hang it off Datasets.
-Arguably viewers should be organised as list of Jobs. 
+Arguably, viewers should be organised as list of Jobs. 
 
 The
 proposed combination of objects and links should be enough to allow
 full provenance tracking. The Job class connects the
-experiment/calculation, and its various kinds of inputs to the output
+experiment/calculation and its various kinds of inputs to the output
 Datasets, and the LogisticalSample that the Job was performed on (for
 an Experiment).
 
@@ -161,7 +161,7 @@ attach parameters to calculation input that belong neither to the
 Dataset as such, not to the calculation, but to the combination of
 the two, e.g. a weight parameter. In either case you can create a
 duplicate Dataset record with the data contents and parameters you
-need, and use the derived_from_id for provenance tracking. In general
+need and use the derived_from_id for provenance tracking. In general,
 one would not duplicate the actual data files, but only the Dataset
 record pointing to them.
 
@@ -179,7 +179,7 @@ results | list(Dataset) | Datasets 			produced by Job
 extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
 namespace_extensions | NAMESPACE_Job | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL’)
 
-Depending on the type, the Job could specify either an actual experiment, or a processing job or calculation. Since a Job (or experiment) can have multiple input and output data sets, the Job, rather than the Dataset, is the natural unit for the user to look at in overviews.  The data produced by a Job are found in the `results` link. Job input can be specified as `input_data` (to be processed), `reference_data`, and `templates`. Templates contain the same kind of Dataset records as the results (avoiding the need for separate ‘diffraction plan’ schemas), but contain input parameters and are used to handle e.g. diffraction plans and processing plans. Templates would often be sparsely populated, and should not contain any links to actual files.
+Depending on the type, the Job could specify either an actual experiment, or a processing job or a calculation. Since a Job (or experiment) can have multiple input and output data sets, the Job, rather than the Dataset, is the natural unit for the user to look at in overviews.  The data produced by a Job are found in the `results` link. Job input can be specified as `input_data` (to be processed), `reference_data`, and `templates`. Templates contain the same kind of Dataset records as the results (avoiding the need for separate ‘diffraction plan’ schemas) but contain input parameters and are used to handle e.g. diffraction plans and processing plans. Templates would often be sparsely populated and should not contain any links to actual files.
 
 
 ## LogisticalSample
@@ -205,7 +205,7 @@ Jobs or Datasets at any level. This is overkill, necessary to make
 the class generic, but depending on the experiment type you can have
 meaningful links to experiments not only
 from individual crystals, but also from drops, SSX or XFEL grids or
-streams, or multicrystal loops, and in some experiment types (e.g.
+streams, or multi-crystal loops, and in some experiment types (e.g.
 preparations of cubic lipid phase) you do not identify the individual
 crystals until partway through the experiment. 
 
@@ -237,7 +237,7 @@ streams.
 
 ## CrystallographyExperiment
 
-This class is a type of Job; the schema contains information and results that applies to the experiment as a whole, regardless of the number of sweeps. The templates (‘diffraction plan’) could contain either generic Sweep records (such as ‘Characterisation’ and ‘Acquisition’) or a complete list of Dataset metadata records, such as could be submitted to an acquisition queue.
+This class is a type of Job; the schema contains information and results that applies to the experiment as a whole regardless of the number of sweeps. The templates (‘diffraction plan’) could contain either generic Sweep records (such as ‘Characterisation’ and ‘Acquisition’) or a complete list of Dataset metadata records, such as could be submitted to an acquisition queue.
 The target_resolution is the resolution that the user expects and wants to measure to, and does not have a direct relation to the detector distance.  ‘required resolution’ (‘measure only if better than...’) is not catered for in the model as it stands.
 
 
@@ -320,7 +320,7 @@ Note that the Sweep specifies a single, continuous sweep range, with equidistant
 
 ## Scan
 
-The Scan describes a continuously acquired set of images that forms a subset of the Sweep of which they form part. The ordinal gives the acquisition order of sweeps across an entire multisweep experiment; this allows you to describe out-of-order acquisition and interleaving. 
+The Scan describes a continuously acquired set of images that forms a subset of the Sweep of which they form part. The ordinal gives the acquisition order of sweeps across an entire multi-sweep experiment; this allows you to describe out-of-order acquisition and interleaving. 
 
 
 Scan |   | Subdivision 			of CollectionSweep
@@ -362,7 +362,7 @@ identifiers | List[Identifier] | Identifiers 			of this sample
 
 ## Crystal
 
-The Crystal is a subtype of LogisticalSample, a combination of the `Mounted crystal` and the `In-Situ crystal` classes, combining the specific properties for each (`positionInPin`,  `imageRegion` and `plateRegion` and making them optional. This is just a case of the general principle of preferring fewer schemas with optional fields to many, precise schemas. On similar lines the ImageRegion and PlateRegion (with separate links) have been replaces by a more general, multi-purpose ‘Region’ in parallel with an optional ‘image’ property.  
+The Crystal is a subtype of LogisticalSample, a combination of the `Mounted crystal` and the `In-Situ crystal` classes, combining the specific properties for each (`positionInPin`, `imageRegion` and `plateRegion` and making them optional. This is just a case of the general principle of preferring fewer schemas with optional fields to many, precise schemas. On similar lines the ImageRegion and PlateRegion (with separate links) have been replaced by a more general, multi-purpose ‘Region’ in parallel with an optional ‘image’ property.  
 
 Crystal |   | A 			type of LogisticalSample. Matches `MountedCrystal` and 			`In-situCrystal`
 -- | -- | --
@@ -438,12 +438,12 @@ crystal_class_names | List[str] | Arithmetic 			crystal class names; to specify 
 This part of the model is still incomplete, and there are a number of outstanding questions that need answering. The details will be added as soon as possible
 
 
-The model for this part includes CrystallographyProcessing (a Job), ReflectionSet (a Dataset), ReflectionShell, and some  low-level data structures (ObservedCriterion, QualityFactor, Ellipsoid, and SortedEllipsoid). The input is based on the mmCIF categories reflns and reflns_shell (https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/) and the input specification to MRFANA. The idea is that values should be mapped directly to the relevant mmCIF fields, since these 1) are precisely defined, 2) will eventually be used for storing the data in the PDB. Using MRFANA input parameters to specify cutoffs etc. should make it possible to specify comparable data treatment for different programs and synchrotrons, since MRFANA is open-source and specifically designed to provide reproducible quality factors in different software environments. 
+The model for this part includes CrystallographyProcessing (a Job), ReflectionSet (a Dataset), ReflectionShell, and some low-level data structures (ObservedCriterion, QualityFactor, Ellipsoid, and SortedEllipsoid). The input is based on the mmCIF categories reflns and reflns_shell (https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/) and the input specification to MRFANA. The idea is that values should be mapped directly to the relevant mmCIF fields, since these 1) are precisely defined, 2) will eventually be used for storing the data in the PDB. Using MRFANA input parameters to specify cutoffs etc. should make it possible to specify comparable data treatment for different programs and synchrotrons, since MRFANA is open-source and specifically designed to provide reproducible quality factors in different software environments. 
 
 
 ## CrystallographyProcessing
 
-Unlike MX experiments this Job actually does require input datasets, and this schema shows the need for multiple types of input data, to wit ‘input_data’ and ‘reference_data’. Other types of processing job might require more links at this level. When passed around as JSON documents input_data, reference_data and result would simply be included in the document – note that the schemas contain only the metadata, whereas the actual data live in the pointed-to files.  Within a LIMS system these links would presumably be handled as foreign keys between tables, but that is up to individual implementations.
+Unlike MX experiments, this Job actually does require input datasets, and this schema shows the need for multiple types of input data, to wit ‘input_data’ and ‘reference_data’. Other types of processing job might require more links at this level. When passed around as JSON documents input_data, reference_data and result would simply be included in the document – note that the schemas contain only the metadata, whereas the actual data live in the pointed-to files.  Within a LIMS system these links would presumably be handled as foreign keys between tables, but that is up to individual implementations.
 
 MORE TO COME
 
@@ -452,6 +452,6 @@ MORE TO COME
 
 Implementing this model (also) within a LIMS system would presumably require some kind of table structure. As discussions have been going until now, the preferred approach would be to have a minimum of tables and keep most of the data in metadata dictionaries, as done e.g. in MongoDB. Below one proposal for how the present model might be implemented in a limited number of tables. The diagram shows the foreign keys and intra-LIMS links that would be needed. Clearly the implementation would be up to the LIMS system programmers, but this should at least show one possibility.
 
-The Job.results link is a simple one-to-many link, but the links between the Job and Dataset that describe Job input are the most complicated part of the model. Since the `input_data`, `templates` and `reference_data` links are all many-to-many, the JobInputLink class is required to represent them. The `JobInputLink.role` attribute would be either ‘input_data’, ‘reference_data’  or ‘templates’in these cases. Alternatively Job.templates could be handled simply by not giving them a UUID and including them in the metadata – which would mean that each template could be used only once.. If necessary this structure could be used to handle additional kinds of links between Job and Dataset.
+The Job.results link is a simple one-to-many link, but the links between the Job and Dataset that describe Job input are the most complicated part of the model. Since the `input_data`, `templates` and `reference_data` links are all many-to-many, the JobInputLink class is required to represent them. The `JobInputLink.role` attribute would be either ‘input_data’, ‘reference_data’ or ‘templates’ in these cases. Alternatively Job.templates could be handled simply by not giving them a UUID and including them in the metadata – which would mean that each template could be used only once. If necessary this structure could be used to handle additional kinds of links between Job and Dataset.
 
 ![ObjectModel_v10 drawio](https://github.com/rhfogh/mxlims_data_model/assets/9820176/2d87f116-7e5a-4bd8-9716-0d0b8d4a91bb)
