@@ -326,3 +326,34 @@ refln_per_bin_per_sweep | int | Number 			of reflections per bin per run
 
 • _The current draft still needs to be filled in relative to which fields map to exactly which mmCIF tags, and to how to represent the many possible completeness values (mmCIF pdbx_percent_possible... tags)_
 
+## Other Schemas
+
+ReflectionStatistics |   |  
+-- | -- | --
+resolution_limits | (float, 			float) | lower, 			higher resolution limit fo shell – matches d_res_high, d_res_low
+number_observations | int | total 			number of observations, – matches WHICH mmCIF parameter?
+number_unique_observations | int | total 			number of unique observations – matches WHICH mmCIF parameter?
+quality_factors | list(QualityFactor) |  
+completeness | % | # 			matches percent_posible_all (but what about ,,,_obs?)
+chi_squared | float | Chi-squared 			 statistic for resolution shell, matches pdbx_chi_squared
+number_rejected_reflns | int | Number 			of rejected reflections, matches pdbx_rejects
+redundancy | int | Redundancy 			of data collected in this shell – matches pdbx_redundancy
+redundancy_anomalous | int | Redundancy 			of anomalous data collected in this shell, matches 			pdbx_redundancy_anomalous
+
+QualityFactor |   |  
+-- | -- | --
+type | Enum | `R(merge)`, 			`R(meas)`, `R(pim)`, `I/SigI`, `CC(1/2)`, `CC(ano)`, `SigAno`, 			`Completeness`, `Redundancy`
+value | float |  
+
+Tensor |   |  
+-- | -- | --
+eigenvalues | (float, 			float, float) | Tensor 			eigenvalues
+eigenvectors | (float, 			float, float) | Tensor 			eigenvectors (unit vectors), in same order as eigenvalues
+
+# Object Model
+
+Implementing this model (also) within a LIMS system would presumably require some kind of table structure. As discussions have been going until now, the preferred approach would be to have a minimum of tables and keep most of the data in metadata dictionaries, as done e.g. in MongoDB. Below one proposal for how the present model might be implemented in a limited number of tables. The diagram shows the foreign keys and intra-LIMS links that would be needed. Clearly the implementation would be up to the LIMS system programmers, but this should at least show one possibility.
+
+The Job.results link is a simple one-to-many link, but the links between the Job and Dataset that describe Job input are the most complicated part of the model. Since the `input_data`, `templates` and `reference_data` links are all many-to-many, the JobInputLink class is required to represent them. The `JobInputLink.role` attribute would be either ‘input_data’, ‘reference_data’ or ‘templates’ in these cases. Alternatively Job.templates could be handled simply by not giving them a UUID and including them in the metadata – which would mean that each template could be used only once. If necessary, this structure could be used to handle additional kinds of links between Job and Dataset.
+
+![ObjectModel_v11 drawio](https://github.com/rhfogh/mxlims_data_model/assets/9820176/c87c88f9-866f-4c59-8504-291d198572fb)
