@@ -137,3 +137,110 @@ crystal_class_names | list(Enum) | Output: 			list of possible arithmetic crysta
 
 The CollectionSweep is a type of Dataset. The record is based on MX, but should work also for multi-crystal, and even SSX or XFEL experiments. In the latter two cases a lot of additional information would be needed.
 
+CollectionSweep |   | a 			type of Dataset
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+source | Job | Optional. 			Job that created the Dataset. `return` link for Job.results
+role | str | Role 			of CollectionSweep relative to the source Job. E.g. `Result`, 			`Characterisation`, `Acquisition`.  Intended for 			filtering/selection of CollectionSweep.
+sample | LogisticalSample | Optional 			link. Sample relevant to CollectionSweep, overrides Job.sample. 			`return` link for LogisticalSample.datasets
+derived_from_id | UUID | Optional. 			UUID for CollectionSweep from which this CollectionSweep was 			derived. For modified Datasets without a `source`
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_CollectionSweep | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+General 			parameters: |   |  
+annotation | str |  
+Acquisition: |   |  
+exposure_time | float |  
+image_width | float | width 			of a single image, along scan_axis.
+energy | float |  
+transmission | % |  
+Detector 			parameters: |   |  
+detector_type | Enum | Use 			mmCIF Items/_diffrn_detector.type.html for enumeration
+detector_distance | float | NB, 			we do NOT store resolution. The detector distance is clearly 			defined, the resolution is not.
+detector_binning_mode | Enum |  
+detector_roi_mode | Enum |  
+beam_position | (float, 			float) | Position 			on detector, determines detector offset.
+beam_size | (float, 			float) |  
+beam_shape | Enum |  
+Scan 			and position parameters: |   |  
+axis_positions_start | dict | Starting 			position of all axes, rotations or translations, including 			detector distance, by name.
+scan_axis | Enum | Name 			of main scanned axis, Enum should be standard names, e.g. Omega, 			Kappa, Phi, Chi, TwoTheta, SampleX, 			SampleY, SampleZ, 			DetectorX, DetectorY
+overlap | float | Overlap 			between successive images. May be negative if images are not 			contiguous. Is this still necessary??
+axis_positions_end | dict | Positions 			at end of sweep for all axes that are scanned. NB scans may be 			acquired out of order, so this determines the limits of the sweep, 			not the temporal start and end points.
+num_triggers | int | Instructions 			for how to set up detector and acquisition – do not modify 			meaning of other parameters.
+num_images_per_trigger | int | Ibid.
+scans | list[Scan] | Subdivisions 			of CollectionSweep – NB need not be  contiguous, or in order, or 			add up to entire sweep.
+File 			parameters: |   | NB. 			This assumes that path+file_type+prefix+image_no allows you to get 			an image. Anything more we would need?
+file_type | Enum | Enum 			should be: mini-cbf, imgCIF, FullCBF, HDF5, MarCCD
+prefix | str | input 			parameter – used to build up the file name template
+filename_template | str | output 			parameter, includes prefix, suffix, run number, and a slot where 			image number can be filled in.
+path | str | Path 			to look for image file names
+
+Note that the CollectionSweep specifies a single, continuous sweep range, with equidistant images given by image_width, and all starting motor positions in axis_position_start. axis_positions_end contain the end point of the sweep, and must have at least the value for the scan_axis; sweeps changing more than one motor (e.g. helical scan) can be represented by adding more values to axis_positions_end. The default number of images can be calculated from the sweep range and image_width. The actual number of images, the image numbering, and the order of acquisition (including interleaving) follows from the list of Scans. The role should be set to ‘Result’ for those sweeps that are deemed to be the desired result of the experiment; in templates you would prefer to use `Acquisition` for the Dataset that gives the acquisition parameters. 
+
+## Scan
+
+The Scan describes a continuously acquired set of images that forms a subset of the CollectionSweep of which they form part. The ordinal gives the acquisition order of sweeps across an entire multi-sweep experiment; this allows you to describe out-of-order acquisition and interleaving. 
+
+Scan |   | Subdivision 			of CollectionSweep
+-- | -- | --
+scan_position_start | float | Value 			of scan_axis for first image
+first_image_no | Int | Image 			number to use for first image
+num_images | Int |  
+ordinal | Int | acquisition 			order within experiment (not just within sweep)
+
+# Samples
+
+## LogisticalSample
+
+The LogisticalSample is just the abstract superclass, and the individual schemas will be as described in Ed Daniel’s Sample shipping proposal. The main difference is that the link to contents would be called `contents` at all levels, so that Shipment.contents’ replace the proposed `Shipment.dewars` and `Shipment.plates`. As well, of course, as there being some additional links at all levels, as described in the core model. 
+
+## CrystallographicSample
+
+PreparedSample is just a match to Ed Daniel’s `Sample` schema. There are a couple of proposed changes: 
+
+    • `protein` and `ligands` would be replaced by the more general ‘macromolecule’ and ‘component’.
+    • The radiation_sensitivity is a sample parameter that is needed for (some) strategy programs. 
+
+CrystallographicSample |   | a 			type of PreapredSample. Matches `Sample`
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+samples | list(LogisticalSample) | LogisticalSamples 			whose contents are from this SamplePreparation
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_SamplePreparation | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+General: |   |  
+unit_cell | UnitCell | NB 			do we need alternative crystal forms?
+space_group_name | Enum | Name 			of expected space group. Names include alternative settings.
+radiation_sensitivity | float | Radiation 			sensitivity relative to standard crystal
+Content: |   |  
+macromolecule | Macromolecule | Macromolecule 			being investigated
+components | list(Component) | other 			components used in the Sample liquid (e.g. binders, substrates, 			metal ions, additives, ...)
+identifiers | List[Identifier] | Identifiers 			of this sample
+
+## Other schemas
+
+### Sample Contents
+
+Macromolecule and Component are just different names for the `Protein` and `Ligand` schemas proposed by Ed Daniel.
+
+Macromolecule |   | Matches 			`Protein`. Incomplete
+-- | -- | --
+acronym | str | Matches 			`proteinAcronym`
+identifiers | List[Identifier] | Identifiers 			of this sample
+
+Component |   | Matches 			`Ligand`. Incomplete.
+-- | -- | --
+identifiers | List[Identifier] | Identifiers 			of this sample
+
+
+UnitCell |   |  
+-- | -- | --
+a | float |  
+b | float |  
+c | float |  
+alpha | float |  
+beta | float |  
+gamma | float |  
+
+# MX Processing
