@@ -1,4 +1,4 @@
-Version 0.1.1 incorporates feedback from the MXLIMS meeting on May 7 2024, as well as from Global Phasing, and includes a draft for crystallographic processing. It is intended for discussion at the MXLIMS meeting on May 14. Once the feedback from this meeting ahs been incorporated, the result should be converted to JSON schemas and checked in.
+Version 0.1.1 incorporates feedback from the MXLIMS meeting on May 7 2024, as well as from Global Phasing, and includes a draft for crystallographic processing. It is intended for discussion at the MXLIMS meeting on May 14. Once the feedback from this meeting has been incorporated, the result should be converted to JSON schemas and checked in.
 
 # Scope
 
@@ -244,3 +244,83 @@ beta | float
 gamma | float 
 
 # MX Processing
+
+The model for this part includes CrystallographicProcessing (a Job), ReflectionSet (a Dataset), ReflectionStatistics, and some low-level data structures (QualityFactor and Tensor). The input is based on the mmCIF categories reflns and reflns_shell (https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/) and the input specification to MRFANA. The idea is that values should be mapped directly to the relevant mmCIF fields, since these 1) are precisely defined, 2) will eventually be used for storing the data in the PDB, but the precise mapping is still to some extent to be determined. Using MRFANA input parameters to specify cutoffs etc. should make it possible to specify comparable data treatment for different programs and synchrotrons, since MRFANA is open-source and specifically designed to provide reproducible quality factors in different software environments. 
+
+## CrystallographicProcessing
+
+Unlike MX experiments, this Job actually does require input datasets, and this schema shows the need for multiple types of input data, to wit ‘input_data’ and ‘reference_data’. Other types of processing job might require more links at this level. When passed around as JSON documents input_data, reference_data and result would simply be included in the document – note that the schemas contain only the metadata, whereas the actual data live in the pointed-to files.  Within a LIMS system these links would presumably be handled as foreign keys between tables, but that is up to individual implementations.
+
+**GPHL_CrystallographicProcessing** is an example of a namespaced specific extension.
+
+CrystallographicProcessing |   | a 			type of Job
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.jobs
+templates | list(Dataset) | Templates 			with parameters for output datasets – e.g. processing plan
+input_data | list(Dataset) | Input 			data sets (pre-existing)
+reference_data | list(Dataset) | Reference 			Datasets
+results | list(Dataset) | Datasets 			produced by Job
+start_time | Timestamp | Actual 			starting time for Experiment/Calculation
+end_time | Timestamp | Actual 			finishing time for Experiment/Calculation
+job_status | Enum | Status 			of job. E.g. `Template`, `Ready`, `Running`, `Completed`, 			`Failed`, `Aborted`
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_Job | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+Input 			parameters |   |  
+unit_cell | UnitCell | Expected 			unit cell
+space_group_name | Enum | Name 			of expected space group. Names include alternative settings.
+
+GPHL_CrystallographicProcessing |   | Global-Phasing-specific 			extension to CrystallographicProcessing
+-- | -- | --
+crystal_class_names | list(Enum) | List 			of possible arithmetic crystal class names.
+
+## ReflectionSet
+
+The ReflectionSet represents a set or processed, possibly merged or scaled reflections, as might be stored within an MTZ file or as mmCIF.refln. 
+
+ReflectionSet |   | a 			type of Dataset
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+source | Job | Optional. 			Job that created the ReflectionSet. `return` link for Job.results
+role | str | Role 			of ReflectionSet relative to the source Job. E.g. `Result`,  			`Intermediate`. Intended for filtering/selection of Datasets.
+sample | LogisticalSample | Optional 			link. Sample relevant to Dataset, overrides Job.sample. `return` 			link for LogisticalSample.datasets
+derived_from_id | UUID | Optional. 			UUID for ReflectionSet from which this ReflectionSet was derived. 			For modified ReflectionSets without a `source`
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_Dataset | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+General 			parameters: |   |  
+anisotropic_diffraction | bool | Is 			diffraction limit analysis anisotropic (yes/no)
+resolution_rings_detected | list((float,float)) | Resolution 			rings detected as originating from ice, powder diffraction etc.
+resolution_rings_excluded | list((float, 			float)) | Resolution 			ranges excluded from calculation
+unit_cell | UnitCell | Crystal 			unit cell determined
+space_group_name | Enum | Name 			of expected space group. Names include alternative settings.
+operational_resolution | float | Operational 			resolution, matching observed_criteria
+Parameters 			matching mmCIF |   |  
+B_iso_Wilson_estimate | float | reflns.B_iso_Wilson_estimate
+h_index_range | (int,int) | lowest 			and highest h index in data – matches reflns.limit_h_*
+k_index_range | (int,int) | lowest 			and highest k index in data – matches reflns.limit_k_*
+l_index_range | (int,int) | lowest 			and highest l index in data – matches reflns.limit_l_*
+num_reflections | int | Total 			number of reflections – matches WHICH mmCIF parameter?
+num_unique_reflections | int | Total 			number of unique reflections – matches WHICH mmCIF parameter?
+aniso_B_tensor | Tensor | reflns.pdbx_aniso_B_tensor
+diffraction_limits_estimated | Tensor | reflns.pdbx_anisodiffraction_limit 			unit in A. Ellipsoid of observable reflections, regardless whether 			all have actually been observed.
+overall_refln_statistics | ReflectionStatistics |  
+refln_shells | list(ReflectionStatistics) |  
+observed_criterion_sigma_F | float | Criterion 			for when a reflection counts as observed, as a multiple of 			sigma(F) – matches mmCIF reflns.observed_criterion_sigma_F
+observed_criterion_sigma_I | float | Criterion 			for when a reflection counts as observed, as a multiple of 			sigma(I) – matches mmCIF reflns.observed_criterion_sigma_I
+signal_type | Enum | local 			<I/sigmaI>’, ‘local wCC_half'; matches 			reflns.pdbx_signal_type. Criterion for observability, as used in 			mmCIF revln.pdbx_signal_status
+signal_cutoff | float | Limiting 			value for signal  calculation; matches 			reflns.pdbx_observed_signal_threshold. Cutoff for observability, 			as used in mmCIF refln.pdbx_signal_status
+MRFANA 			input parameters |   | # 			NB the various cutoff criteria are taken from observed_criteria 			and observed_criteria_per_run
+resolution_cutoffs | list(QualityFactor) | MRFANA 			resolution cutoff criteria
+binning_mode | Enum | Binning 			mode. Enum is: equal_volume, equal_number, dstar_equidistant, 			dstar2_equidistant
+number_bins | int | Number 			of equal volume bins (> 0)
+refln_per_bin | int | Number 			of reflections per bin (> 0)
+refln_per_bin_per_sweep | int | Number 			of reflections per bin per run
+
+
+
+    •_ NOTE This is modelled so that attributes have been omitted in ReflectionSet whenever they could reasonably be put in the overall_refln_statistics slot instead. This is the case for reflns attributes d_resolution_*,  CChalf, pdbx_R*, pdbx_chi_squared, pdbx_redundancy_*, number_*. Will this work, and for which attributes?_
+    _• Note that there is no ‘resolution’ property; this is deliberate. The recommended procedure is to use operational resolution instead. If there is a need for a number approximating ‘the resolution of the data’, it si recommended to pick tither the best resolution of th diffraction_limits_esstiamted tensor or the high-resolution limit of  the overall_reflbn_statistics, whichever number is worse. _
+    _• The current draft still needs to be filled in relative to which fields map to exactly which mmCIF tags, and to how to represent the many possible completeness values (mmCID pdbx_percent_possible_* tags)_
+
