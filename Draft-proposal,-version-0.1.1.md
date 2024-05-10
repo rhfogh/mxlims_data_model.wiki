@@ -234,13 +234,13 @@ Component |   | Matches 			`Ligand`. Incomplete.
 identifiers | List[Identifier] | Identifiers 			of this sample
 
 
-UnitCell |   |  
--- | -- | --
-a | float |  
-b | float |  
-c | float |  
-alpha | float |  
-beta | float |  
-gamma | float |  
+UnitCell |  
+-- | -- 
+a | float 
+b | float 
+c | float 
+alpha | float 
+beta | float 
+gamma | float 
 
 # MX Processing
