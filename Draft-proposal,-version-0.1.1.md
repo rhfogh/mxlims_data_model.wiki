@@ -39,3 +39,58 @@ namespace_extensions | NAMESPACE_Dataset | Extensions 			governed by registered 
 The Dataset is the superclass for any type of datasets, images, reflection files, models, maps, etc. The actual data files are stored separately, but the Dataset must contain the file pointers. Since the same data could be stored in a number of complex ways, e.g. as individual images, as a single multi-image files, or as part of a larger HDF5 data structure, the file specification must support any of these, including specifying subsets of larger data structures. A Dataset is characterised by its role, which describes it relative to the experiment or calculation that created it. For jobs that also create intermediate or secondary results, the Dataset(s) that are the intended output should have role of `result`. 
 
 The (optional) `source` link leads from the Dataset to the Job that created it, for tracking purposes. The `derived_from_id` provides an alternative provenance. It may be that the input to a calculation uses only part of a Dataset, e.g. after filtering out unwanted images. It may also be that you need to attach parameters to calculation input that belong neither to the Dataset as such, not to the calculation, but to the combination of the two, e.g. a weight parameter. In either case you can create a duplicate Dataset record with the data contents and parameters you need and use the derived_from_id for provenance tracking. In general, one would not duplicate the actual data files, but only the Dataset record pointing to them.
+
+## Job
+
+Job |   | Abstract 			‘Superschema’  for experiments and processing jobs
+-- | -- | --
+uuid | UUID | Globally 			unique identifier.
+sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.jobs
+templates | list(Dataset) | Templates 			with parameters for output datasets – e.g. diffraction plan, 			processing plan
+input_data | list(Dataset) | Input 			data sets (pre-existing)
+reference_data | list(Dataset) | Reference 			Datasets
+results | list(Dataset) | Datasets 			produced by Job
+start_time | Timestamp | Actual 			starting time for Experiment/Calculation
+end_time | Timestamp | Actual 			finishing time for Experiment/Calculation
+job_status | Enum | Status 			of job. E.g. `Template`, `Ready`, `Running`, `Completed`, 			`Failed`, `Aborted`
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_Job | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+
+Depending on the type, the Job could specify either an actual experiment, or a processing job or a calculation. Since a Job (or experiment) can have multiple input and output data sets, the Job, rather than the Dataset or Sample, is the natural unit for the user to look at in overviews.  The data produced by a Job are found in the `results` link. Job input can be specified as `input_data` (to be processed), `reference_data`, and `templates`. Templates contain the same kind of Dataset records as the results (avoiding the need for separate ‘diffraction plan’ schemas) but contain input parameters and are used to handle e.g. diffraction plans and processing plans. Templates would often be sparsely populated and should not contain any links to actual files. SA regards teh job_status, ‘Template’ signifies a Job that is not ready for running, intended either for later filling in, or only to serve as a template to generate other jobs. 
+
+## LogisticalSample
+
+LogisticalSample |   | Abstract 			‘Superschema’ For logistical samples (from Dewars and Plates 			to drops, pins or crystals
+-- | -- | --
+uuid | UUID | Globally 			unique identifier.
+preparation | PreparedSample | optional 			link – The sample preparation that applies to this 			LogisticalSample and all its contents
+container | LogisticalSample | optional 			link – LogisticalSample containing this one
+contents | list(LogisticalSample) | optional 			link – LogisticalSample contained in this one
+jobs | list(Job) | Jobs 			(templates, planned, initiated, or completed) for 			LogisticalSample.
+datasets | list(Dataset) | Datasets 			(templates, planned, initiated, or completed) for 			LogisticalSample.
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_LogisticalSample | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+
+
+The LogisticalSample describes the kind of samples you ship, giving a nested series of containers from Shipment at the top down to crystals (mounted or in-situ) at the bottom of the hierarchy. The LogisticalSample can be linked to either Jobs or Datasets at any level. This is overkill, necessary to make the class generic, but depending on the experiment type you can have meaningful links to experiments not only from individual crystals, but also from drops, SSX or XFEL grids or streams, or multi-crystal loops; and in some experiment types (e.g. preparations of cubic lipid phase) you do not identify the individual crystals until partway through the experiment. 
+
+Note that diffraction plans or processing plans are specified by adding Job objects (with template Datasets) that contain the parameters you want to use for acquisition (including characterisation or centring if desired) or processing.
+
+## PreparedSample
+
+PreparedSample |   | Abstract 			‘Superschema’ for Sample preparations (describing sample 			content)
+-- | -- | --
+uuid | UUID | Globally 			unique identifier.
+samples | List(LogisticalSample) | Logistical 			Samples with contents from this PreparedSample)
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_SamplePreparation | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+
+The PreparedSample describes the actual content of the Sample, as well as the identifiers that point back to the act of preparing it. The Sample could refer to multiple crystals, and in some cases (e.g. SSX) even to multiple grids or streams. 
+
+# MX Acquisition
+
+## CrystallographyExperiment
+
+This class is a type of Job; the schema contains information and results that applies to the experiment as a whole regardless of the number of sweeps. The templates (‘diffraction plan’) could contain either generic Sweep records (such as ‘Characterisation’ and ‘Acquisition’) or a complete list of Dataset metadata records, such as could be submitted to an acquisition queue.
+
+The expected_resolution is the resolution that the user expects and wants to measure to; it is used to set up the experiment (including the detector distance).  ‘required resolution’ (‘measure only if better than...’) is not catered for in the model as it stands.
