@@ -94,3 +94,46 @@ The PreparedSample describes the actual content of the Sample, as well as the id
 This class is a type of Job; the schema contains information and results that applies to the experiment as a whole regardless of the number of sweeps. The templates (‘diffraction plan’) could contain either generic Sweep records (such as ‘Characterisation’ and ‘Acquisition’) or a complete list of Dataset metadata records, such as could be submitted to an acquisition queue.
 
 The expected_resolution is the resolution that the user expects and wants to measure to; it is used to set up the experiment (including the detector distance).  ‘required resolution’ (‘measure only if better than...’) is not catered for in the model as it stands.
+
+CrystallographicExperiment |   | a 			type of Job
+-- | -- | --
+Object-level 			attributes |   |  
+uuid | UUID | Globally 			unique identifier.
+sample | LogisticalSample | Optional 			link. `return` link for LogisticalSample.jobs
+templates | list(Dataset) | Templates 			with parameters for output datasets – e.g. diffraction plan, 			processing plan
+input_data | list(Dataset) | Input 			data sets (pre-existing)
+reference_data | list(Dataset) | Reference 			Datasets
+results | list(Dataset) | Datasets 			produced by Job. Could be CollectionSweeps or mesh scans, images, 			...
+start_time | Timestamp | Actual 			starting time for Experiment/Calculation
+end_time | Timestamp | Actual 			finishing time for Experiment/Calculation
+job_status | Enum | Status 			of job. E.g. `Template`, `Ready`, `Running`, `Completed`, 			`Failed`, `Aborted`
+extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
+namespace_extensions | NAMESPACE_Job | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
+Input: |   |  
+experiment_strategy | str | MXPressE, 			GPhL_Native_quick, GPhL_SAD_full, GPhL_2wvl_quick, ...
+expected_resolution | float | The 			resolution expected in the experiment – for positioning the 			detector and setting up the experiment
+target_completeness | float |  
+target_multiplicity | float |  
+dose_budget | float | MGy
+snapshot_count |   |  
+wedge_width | float | Input 			for interleaving strategy, actual scans are given explicitly in 			the CollectionSweep
+Output: |   |  
+measured_flux | float |  
+radiation_dose | float | Total 			radiation dose over experiment
+unit_cell | UnitCell | As 			determined during characterisation
+space_group_name | Enum | Space 			group, as determined during characterisation. Names include 			alternative settings.
+
+### GPHL_CrystallographyExperiment
+
+This is an example of an extension to CrystallographyExperiment, with attributes that are relevant to Global Phasing workflow experiments, but maybe not (yet) sufficiently general for the main schema. 
+
+GPHL_CrystallographicExperiment |   | Global-Phasing-specific 			extension to CrystallographicExperiment
+-- | -- | --
+characterisation_strategy | str | Characterisation 			strategy name – matches configured list
+recentring_strategy | str | Recentring 			strategy name – matches configured list
+crystal_class_names | list(Enum) | Output: 			list of possible arithmetic crystal class names, as determined 			during characterisation.
+
+## CollectionSweep
+
+The CollectionSweep is a type of Dataset. The record is based on MX, but should work also for multi-crystal, and even SSX or XFEL experiments. In the latter two cases a lot of additional information would be needed.
+
