@@ -277,48 +277,50 @@ crystal_class_names | list(Enum) | List 			of possible arithmetic crystal class 
 
 ## ReflectionSet
 
-The ReflectionSet represents a set or processed, possibly merged or scaled reflections, as might be stored within an MTZ file or as mmCIF.refln. 
+The ReflectionSet represents a set or processed, possibly merged or scaled reflections, as might be stored within an MTZ file or as mmCIF.refln.
 
-ReflectionSet |   | a 			type of Dataset
+ReflectionSet |   | a type of Dataset
 -- | -- | --
-Object-level 			attributes |   |  
-uuid | UUID | Globally 			unique identifier.
-source | Job | Optional. 			Job that created the ReflectionSet. `return` link for Job.results
-role | str | Role 			of ReflectionSet relative to the source Job. E.g. `Result`,  			`Intermediate`. Intended for filtering/selection of Datasets.
-sample | LogisticalSample | Optional 			link. Sample relevant to Dataset, overrides Job.sample. `return` 			link for LogisticalSample.datasets
-derived_from_id | UUID | Optional. 			UUID for ReflectionSet from which this ReflectionSet was derived. 			For modified ReflectionSets without a `source`
-extensions | dict | Unconstrained, 			schema-free additional parameters. Avoid where possible.
-namespace_extensions | NAMESPACE_Dataset | Extensions 			governed by registered schema starting with NAMESPACE 			(e.g. ‘GPHL')
-General 			parameters: |   |  
-anisotropic_diffraction | bool | Is 			diffraction limit analysis anisotropic (yes/no)
-resolution_rings_detected | list((float,float)) | Resolution 			rings detected as originating from ice, powder diffraction etc.
-resolution_rings_excluded | list((float, 			float)) | Resolution 			ranges excluded from calculation
-unit_cell | UnitCell | Crystal 			unit cell determined
-space_group_name | Enum | Name 			of expected space group. Names include alternative settings.
-operational_resolution | float | Operational 			resolution, matching observed_criteria
-Parameters 			matching mmCIF |   |  
+Object-level attributes |   |  
+uuid | UUID | Globally unique identifier.
+source | Job | Optional. Job that created the 			ReflectionSet. `return` link for Job.results
+role | str | Role of ReflectionSet relative to the 			source Job. E.g. `Result`,  `Intermediate`. Intended for 			filtering/selection of Datasets.
+sample | LogisticalSample | Optional link. Sample relevant to 			Dataset, overrides Job.sample. `return` link for 			LogisticalSample.datasets
+derived_from_id | UUID | Optional. UUID for ReflectionSet from 			which this ReflectionSet was derived. For modified ReflectionSets 			without a `source`
+extensions | dict | Unconstrained, schema-free additional 			parameters. Avoid where possible.
+<namespace>_extensions | <NAMESPACE>_Dataset | Extensions governed by registered schema 			starting with <NAMESPACE> (e.g. ‘GPHL')
+General parameters: |   |  
+anisotropic_diffraction | bool | Is diffraction limit analysis 			anisotropic (yes/no)
+resolution_rings_detected | list((float,float)) | Resolution rings detected as originating 			from ice, powder diffraction etc.
+resolution_rings_excluded | list((float, float)) | Resolution ranges excluded from 			calculation
+unit_cell | UnitCell | Crystal unit cell determined
+space_group_name | Enum | Name of expected space group. Names 			include alternative settings.
+operational_resolution | float | Operational resolution, matching 			observed_criteria
+Parameters matching mmCIF |   |  
 B_iso_Wilson_estimate | float | reflns.B_iso_Wilson_estimate
-h_index_range | (int,int) | lowest 			and highest h index in data – matches reflns.limit_h_*
-k_index_range | (int,int) | lowest 			and highest k index in data – matches reflns.limit_k_*
-l_index_range | (int,int) | lowest 			and highest l index in data – matches reflns.limit_l_*
-num_reflections | int | Total 			number of reflections – matches WHICH mmCIF parameter?
-num_unique_reflections | int | Total 			number of unique reflections – matches WHICH mmCIF parameter?
+h_index_range | (int,int) | lowest and highest h index in data – 			matches reflns.limit_h_*
+k_index_range | (int,int) | lowest and highest k index in data – 			matches reflns.limit_k_*
+l_index_range | (int,int) | lowest and highest l index in data – 			matches reflns.limit_l_*
+num_reflections | int | Total number of reflections – matches 			WHICH mmCIF parameter?
+num_unique_reflections | int | Total number of unique reflections – 			matches WHICH mmCIF parameter?
 aniso_B_tensor | Tensor | reflns.pdbx_aniso_B_tensor
-diffraction_limits_estimated | Tensor | reflns.pdbx_anisodiffraction_limit 			unit in A. Ellipsoid of observable reflections, regardless whether 			all have actually been observed.
+diffraction_limits_estimated | Tensor | reflns.pdbx_anisodiffraction_limit unit 			in A. Ellipsoid of observable reflections, regardless whether all 			have actually been observed.
 overall_refln_statistics | ReflectionStatistics |  
 refln_shells | list(ReflectionStatistics) |  
-observed_criterion_sigma_F | float | Criterion 			for when a reflection counts as observed, as a multiple of 			sigma(F) – matches mmCIF reflns.observed_criterion_sigma_F
-observed_criterion_sigma_I | float | Criterion 			for when a reflection counts as observed, as a multiple of 			sigma(I) – matches mmCIF reflns.observed_criterion_sigma_I
-signal_type | Enum | local 			<I/sigmaI>’, ‘local wCC_half'; matches 			reflns.pdbx_signal_type. Criterion for observability, as used in 			mmCIF revln.pdbx_signal_status
-signal_cutoff | float | Limiting 			value for signal  calculation; matches 			reflns.pdbx_observed_signal_threshold. Cutoff for observability, 			as used in mmCIF refln.pdbx_signal_status
-MRFANA 			input parameters |   | # 			NB the various cutoff criteria are taken from observed_criteria 			and observed_criteria_per_run
-resolution_cutoffs | list(QualityFactor) | MRFANA 			resolution cutoff criteria
-binning_mode | Enum | Binning 			mode. Enum is: equal_volume, equal_number, dstar_equidistant, 			dstar2_equidistant
-number_bins | int | Number 			of equal volume bins (> 0)
-refln_per_bin | int | Number 			of reflections per bin (> 0)
-refln_per_bin_per_sweep | int | Number 			of reflections per bin per run
-
-
+observed_criterion_sigma_F | float | Criterion for when a reflection counts 			as observed, as a multiple of sigma(F) – matches mmCIF 			reflns.observed_criterion_sigma_F
+observed_criterion_sigma_I | float | Criterion for when a reflection counts 			as observed, as a multiple of sigma(I) – matches mmCIF 			reflns.observed_criterion_sigma_I
+signal_type | Enum | local <I/sigmaI>’, ‘local 			wCC_half'; matches reflns.pdbx_signal_type. Criterion for 			observability, as used in mmCIF revln.pdbx_signal_status
+signal_cutoff | float | Limiting value for signal  calculation; 			matches reflns.pdbx_observed_signal_threshold. Cutoff for 			observability, as used in mmCIF refln.pdbx_signal_status
+MRFANA input parameters |   | # NB the various cutoff criteria are 			taken from observed_criteria and observed_criteria_per_run
+resolution_cutoffs | list(QualityFactor) | MRFANA resolution cutoff criteria
+binning_mode | Enum | Binning mode. Enum is: equal_volume, 			equal_number, dstar_equidistant, dstar2_equidistant
+number_bins | int | Number of equal volume bins (> 0)
+refln_per_bin | int | Number of reflections per bin (> 0)
+refln_per_bin_per_sweep | int | Number of reflections per bin per run
+File parameters: |   | NB. This assumes a single file with a 			fixed name. May require expansion: Compressed nested directory? 			Multiple files? Multi-dataset files?
+file_type | Enum |  
+url |   |  
+filename |   |  
 
 • _NOTE This is modelled so that attributes have been omitted in ReflectionSet whenever they could reasonably be put in the overall_refln_statistics slot instead. This is the case for reflns attributes d_resolution...,  CChalf, pdbx_R..., pdbx_chi_squared, pdbx_redundancy..., number.... Will this work, and for which attributes?_
 
