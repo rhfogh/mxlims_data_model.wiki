@@ -1,4 +1,4 @@
-The code and modelling for this branch can be found in the rhfogh_develop branch, and in the Pull Request from this branch to the main branch. It was felt thst the changes were too big to incorporate without discussion.
+The code and modelling for this branch can be found in the rhfogh_develop branch, and in Pull Request #13 from this branch to the main branch. It was felt thst the changes were too big to incorporate without discussion.
 
 # Introduction
 
