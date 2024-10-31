@@ -23,11 +23,12 @@ Using Pydantic gives us a way of specifying the model once and generating differ
 # Core model
 The core model can be viewed in the Pydantic and JSON schemas. The structure is also shown in the diagrams below:
 
-![ModelDiagram_v12 drawio](https://github.com/user-attachments/assets/a1c7461f-511c-4abb-a0d3-e3f625d8ac03)
-
 **Core model diagram**
 
+![ModelDiagram_v12 drawio](https://github.com/user-attachments/assets/a1c7461f-511c-4abb-a0d3-e3f625d8ac03)
 
-![ObjectModel_v12 drawio](https://github.com/user-attachments/assets/293b7560-3636-439d-b02c-5994831917ad)
+
 
 **Database implementation diagram**
+
+![ObjectModel_v12 drawio](https://github.com/user-attachments/assets/293b7560-3636-439d-b02c-5994831917ad)
