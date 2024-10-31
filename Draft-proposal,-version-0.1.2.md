@@ -1,3 +1,5 @@
+The code and modelling for this branch can be found in the rhfogh_develop branch, and in the Pull Request from this branch to the main branch. It was felt thst the changes were too big to incorporate without discussion.
+
 # Introduction
 
 To avoid repetition, the discussion covers changes since version 0.1.1 rather than repeating everything.
